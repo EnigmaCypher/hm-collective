@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>All books — H&amp;M Collective</title>
+  <meta name="description" content="Browse course books for computer science, mathematics, physics and engineering, plus popular science and fiction.">
+  <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="module" src="/js/pages/shop.js"></script>
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container page">
+    <div class="page-head">
+      <span class="eyebrow" id="shop-eyebrow">Catalogue</span>
+      <h1 id="shop-title">All books</h1>
+      <p id="shop-subtitle">Every book on our shelves.</p>
+    </div>
+
+    <div class="shop-layout">
+      <aside class="filters" id="filters" aria-label="Filters">
+        <div class="filter-group">
+          <h3>Search</h3>
+          <input class="input" type="search" id="f-q" placeholder="Title, author or topic" aria-label="Search books">
+        </div>
+        <div class="filter-group">
+          <h3>Degree</h3>
+          <div class="opt-list" id="f-programs"></div>
+        </div>
+        <div class="filter-group">
+          <h3>Subject</h3>
+          <div class="opt-list" id="f-subjects"></div>
+        </div>
+        <div class="filter-group">
+          <h3>Format</h3>
+          <div class="opt-list" id="f-formats"></div>
+        </div>
+        <div class="filter-group">
+          <h3>Print price</h3>
+          <form class="price-inputs" id="f-price">
+            <input class="input" type="number" id="f-min" min="0" step="1" placeholder="$ Min" aria-label="Minimum price">
+            <span class="muted">–</span>
+            <input class="input" type="number" id="f-max" min="0" step="1" placeholder="$ Max" aria-label="Maximum price">
+            <button class="sr-only" type="submit">Apply price</button>
+          </form>
+        </div>
+        <button class="btn btn-secondary btn-sm" type="button" id="f-reset">Clear all filters</button>
+      </aside>
+
+      <section aria-label="Books">
+        <div class="toolbar">
+          <div class="chips" id="active-chips"></div>
+          <div class="toolbar-right">
+            <button class="btn btn-secondary btn-sm filters-toggle" type="button" id="filters-toggle" aria-controls="filters" aria-expanded="false"></button>
+            <span class="muted" id="result-count" aria-live="polite"></span>
+            <label class="sr-only" for="f-sort">Sort by</label>
+            <select class="select" id="f-sort">
+              <option value="recommended">Sort: Recommended</option>
+              <option value="newest">Newest editions</option>
+              <option value="title">Title A–Z</option>
+              <option value="price-asc">Price: Low to high</option>
+              <option value="price-desc">Price: High to low</option>
+            </select>
+          </div>
+        </div>
+        <div class="book-grid" id="book-grid"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

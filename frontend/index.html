@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>H&amp;M Collective — Course books, science and ideas</title>
+  <meta name="description" content="The most recommended textbooks for BS Computer Science, Mathematics, Physics and Engineering, plus popular science and a little fiction. Print copies delivered, PDF editions instantly.">
+  <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="module" src="/js/pages/home.js"></script>
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <span class="eyebrow">Books for every semester</span>
+          <h1>The books your degree <em>actually</em> recommends.</h1>
+          <p class="lead">Classic course texts for computer science, mathematics, physics and engineering, plus the popular science and fiction worth reading between lectures. Buy them in print or download the PDF.</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary btn-lg" href="/shop.html">Browse the catalogue</a>
+            <a class="btn btn-secondary btn-lg" href="#degrees">Find books for my degree</a>
+          </div>
+          <div class="hero-points">
+            <span id="hp-truck"></span>
+            <span id="hp-file"></span>
+            <span id="hp-cap"></span>
+          </div>
+        </div>
+        <div class="hero-shelf" aria-label="Featured books">
+          <div class="books" id="hero-books"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container" id="degrees">
+      <div class="section-head">
+        <div>
+          <h2>Shop by degree</h2>
+          <p>The core reading lists for four BS programmes, from first-year foundations to final-year courses.</p>
+        </div>
+      </div>
+      <div class="degree-grid" id="degree-grid"></div>
+    </section>
+
+    <div id="program-rows"></div>
+
+    <section class="section container">
+      <div class="section-head">
+        <div>
+          <h2>Popular science &amp; big ideas</h2>
+          <p>Non-fiction for curious minds: how the universe, our brains and our machines really work.</p>
+        </div>
+        <a class="link-arrow" href="/shop.html?subject=Non-fiction">All non-fiction <span id="arrow-nf"></span></a>
+      </div>
+      <div class="book-grid row" id="nonfiction-grid"></div>
+    </section>
+
+    <section class="section container">
+      <div class="section-head">
+        <div>
+          <h2>A little fiction</h2>
+          <p>A short shelf of science fiction classics for when the problem set is done.</p>
+        </div>
+        <a class="link-arrow" href="/shop.html?subject=Fiction">All fiction <span id="arrow-fi"></span></a>
+      </div>
+      <div class="book-grid row" id="fiction-grid"></div>
+    </section>
+
+    <section class="section container">
+      <div class="perks" id="perks"></div>
+
+      <div class="newsletter">
+        <div>
+          <h2>Get 10% off your first order</h2>
+          <p>New editions, reading lists for each semester and members-only offers. No spam, ever.</p>
+        </div>
+        <div>
+          <form id="newsletter-form" novalidate>
+            <label class="sr-only" for="newsletter-email">Email address</label>
+            <input class="input" id="newsletter-email" type="email" name="email" placeholder="Enter your email" autocomplete="email" required>
+            <button class="btn" type="submit">Subscribe</button>
+          </form>
+          <p class="note" id="newsletter-note"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

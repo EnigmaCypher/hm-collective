@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backend development guide</title>
+<meta name="claude:search" content="A beginner-to-advanced guide to backend web development, taught through a small Python online bookstore that sells print books and PDF editions. It covers HTTP, servers, APIs, SQL databases, authentication, security, testing, deployment and scaling, with code samples, diagrams and practice tasks. Opens with an interactive step-through of one request travelling from the browser to the database and back. Similar to a course syllabus or developer handbook.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e6f2ec);--mute:light-dark(#4b5159,#a3b6ac);--line:light-dark(#e2e6e3,#1d3428);--mist:light-dark(#eafaf2,#0b1d14);--band:light-dark(#00a862,#0b4a2d);--bink:light-dark(#0b0b10,#e9f7ef);--card:light-dark(#ffffff,#0f2519);--link:light-dark(#00703f,#5fe3a6);--hot:light-dark(#00a862,#2fd08a);--tint:light-dark(#d6f5e6,#133b28);--codebg:#0d1712;--codeink:#d9efe3}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.62 Inter,system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:500;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,4.6vw,52px);letter-spacing:-.01em}
+h2{font-size:clamp(28px,3.4vw,40px);margin:0 0 14px}
+h3{font-size:21px;line-height:1.2;margin:34px 0 8px}
+p,li,dd{max-width:72ch}
+p{margin:0 0 14px}
+ul,ol{padding-left:22px;margin:0 0 16px}
+li{margin-bottom:6px}
+a{color:var(--link);text-underline-offset:3px}
+code{font:.88em/1.4 ui-monospace,"Cascadia Code",Consolas,monospace;background:var(--tint);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+pre,code{font-variant-ligatures:none}
+pre{margin:0;background:var(--codebg);color:var(--codeink);padding:16px 18px;border-radius:12px;font:14px/1.6 ui-monospace,"Cascadia Code",Consolas,monospace;overflow-x:auto;tab-size:4}
+pre code{background:none;padding:0;font:inherit;overflow-wrap:normal;white-space:pre}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.scroll{overflow-x:auto}
+
+.hero{background:var(--band);color:var(--bink)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero p{font-size:18px}
+.hero .lede{margin-top:18px}
+.hero ul{margin-top:6px}
+.hero a{color:inherit}
+.stepper{background:var(--card);color:var(--ink);border-radius:18px;padding:clamp(14px,2vw,22px)}
+.stepper svg{display:block;width:100%;height:auto;color:var(--ink);min-width:540px}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.n rect{fill:var(--card);stroke:currentColor;stroke-width:1.2}
+.n text{fill:currentColor;font:600 13px Inter,system-ui,sans-serif}
+.n.on rect{fill:var(--hot);stroke:var(--hot)}
+.n.on text{fill:#0b0b10}
+.lbl{fill:var(--mute);font:12px Inter,system-ui,sans-serif}
+.ret{stroke:var(--mute);stroke-dasharray:4 4}
+.ret.on{stroke:var(--hot);stroke-dasharray:none;stroke-width:2.4}
+.stepper h3{margin:16px 0 6px;font-size:20px}
+.stepper p{font-size:15.5px;margin-bottom:12px;min-height:5.2em}
+.stepper pre{font-size:13px;min-height:11.5em}
+.ctrl{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.ctrl .dots{display:flex;gap:0;margin-right:auto}
+.ctrl .go{display:flex;gap:10px;margin-left:auto}
+.dots button{width:34px;height:44px;border:0;background:none;display:grid;place-items:center;cursor:pointer;padding:0}
+.dots button::after{content:"";width:11px;height:11px;border-radius:50%;background:var(--line)}
+.dots button[aria-current=step]::after{background:var(--hot)}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+button:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+
+nav.toc{background:var(--bg);border-bottom:1px solid var(--line)}
+nav.toc .scroll{scrollbar-width:thin;display:flex;gap:2px;max-width:1240px;margin:0 auto;padding:6px max(5vw,16px)}
+nav.toc a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:14.5px;white-space:nowrap}
+nav.toc a:hover{background:var(--mist)}
+@media(min-width:901px){nav.toc{position:sticky;top:0;z-index:5}}
+
+main section{border-bottom:1px solid var(--line)}
+main section:nth-of-type(even){background:var(--mist)}
+.stage{display:inline-block;font-size:13.5px;font-weight:600;padding:3px 11px;border-radius:99px;background:var(--tint);color:var(--link);margin-bottom:14px}
+.lead{font-size:18.5px;color:var(--mute);margin-bottom:8px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);gap:clamp(24px,4vw,56px);align-items:start;margin-top:8px}
+@media(max-width:960px){.cols{grid-template-columns:minmax(0,1fr)}}
+aside{display:grid;gap:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.box h4{margin:0 0 8px;font:600 15.5px Inter,system-ui,sans-serif}
+.box ul,.box ol{margin:0;padding-left:20px;font-size:15px}
+.box p{font-size:15px;margin-bottom:8px}
+.box.try{border-color:var(--hot);border-width:2px}
+
+.code{margin:16px 0 18px}
+.code .bar{display:flex;justify-content:space-between;align-items:end;gap:10px;font-size:13.5px;color:var(--mute);margin-bottom:6px}
+.code .bar button{min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+
+table{width:100%;border-collapse:collapse;font-size:15px;margin:10px 0 18px;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+tr:last-child td{border-bottom:0}
+
+figure{margin:18px 0 22px}
+figure svg{display:block;width:100%;height:auto;color:var(--ink)}
+figure .scroll{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+figure .scroll svg{min-width:620px}
+figcaption{font-size:14.5px;color:var(--mute);margin-top:8px;max-width:72ch}
+.d rect{fill:var(--card);stroke:currentColor;stroke-width:1.1}
+.d rect.hl{fill:var(--tint);stroke:var(--hot);stroke-width:1.6}
+.d .t{fill:currentColor;font:600 13px Inter,system-ui,sans-serif}
+.d .s{fill:var(--mute);font:12px ui-monospace,Consolas,monospace}
+.d .a{fill:var(--mute);font:12px Inter,system-ui,sans-serif}
+.d line,.d path{stroke:currentColor;stroke-width:1.2;fill:none}
+
+.steps{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:0}
+.steps li{position:relative;padding:0 0 22px 30px;max-width:none}
+.steps li::before{content:"";position:absolute;left:5px;top:8px;width:12px;height:12px;border-radius:50%;background:var(--hot)}
+.steps li::after{content:"";position:absolute;left:10.5px;top:22px;bottom:0;width:1px;background:var(--line)}
+.steps li:last-child::after{display:none}
+.steps strong{display:block;font-family:"Space Grotesk",Inter,sans-serif;font-weight:500;font-size:19px}
+.steps span{color:var(--mute)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-top:10px}
+.task h4{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.task h4 small{font-weight:600;font-size:12.5px;color:var(--link);background:var(--tint);padding:2px 8px;border-radius:99px;white-space:nowrap}
+.check{list-style:none;padding:0}
+.check li{padding-left:30px;position:relative;max-width:none}
+.check li::before{content:"";position:absolute;left:0;top:4px;width:18px;height:18px;border-radius:5px;border:2px solid var(--hot)}
+dl.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 28px;margin:8px 0 0}
+dl.gl div{padding:10px 0;border-bottom:1px solid var(--line)}
+dt{font-weight:600}
+dd{margin:2px 0 0;color:var(--mute);font-size:15px}
+footer{padding-block:28px;color:var(--mute);font-size:14px}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:calc(8em + 12px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="hero band">
+  <div class="wrap">
+    <div>
+      <h1>How a backend works, and how to build your own</h1>
+      <p class="lede">A path from your first request to running a real service, taught through H&amp;M Collective, the bookstore you already have. Every example points at a real file in its <code>backend</code> folder.</p>
+      <ul>
+        <li>Step through one real request, from click to database and back.</li>
+        <li>Then work down the sections, beginner to advanced. Each ends with a task to try on your store.</li>
+      </ul>
+    </div>
+
+    <div class="stepper" id="stepper">
+      <div class="scroll"><svg viewBox="0 0 640 130" role="img" aria-label="A request travels from the browser through server.py, router.py and a route handler to the SQLite database, and a JSON response returns to the browser.">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="context-stroke" stroke-width="1.6"/></marker></defs>
+        <g class="n" data-n="0"><rect x="4" y="30" width="108" height="46" rx="10"/><text x="58" y="58" text-anchor="middle">Browser</text></g>
+        <g class="n" data-n="1"><rect x="136" y="30" width="108" height="46" rx="10"/><text x="190" y="58" text-anchor="middle">server.py</text></g>
+        <g class="n" data-n="2"><rect x="268" y="30" width="108" height="46" rx="10"/><text x="322" y="58" text-anchor="middle">router.py</text></g>
+        <g class="n" data-n="3"><rect x="400" y="30" width="108" height="46" rx="10"/><text x="454" y="58" text-anchor="middle">orders.py</text></g>
+        <g class="n" data-n="4"><rect x="532" y="30" width="104" height="46" rx="10"/><text x="584" y="58" text-anchor="middle">SQLite</text></g>
+        <g stroke="currentColor" stroke-width="1.3" fill="none">
+          <line x1="112" y1="53" x2="134" y2="53" marker-end="url(#ah)"/>
+          <line x1="244" y1="53" x2="266" y2="53" marker-end="url(#ah)"/>
+          <line x1="376" y1="53" x2="398" y2="53" marker-end="url(#ah)"/>
+          <line x1="508" y1="53" x2="530" y2="53" marker-end="url(#ah)"/>
+        </g>
+        <text class="lbl" x="124" y="20" text-anchor="middle">HTTP</text>
+        <text class="lbl" x="256" y="20" text-anchor="middle">parsed</text>
+        <text class="lbl" x="388" y="20" text-anchor="middle">matched</text>
+        <text class="lbl" x="520" y="20" text-anchor="middle">SQL</text>
+        <path class="ret" id="ret" d="M584 76 V104 H58 V80" fill="none" stroke-width="1.4" marker-end="url(#ah)"/>
+        <text class="lbl" x="321" y="122" text-anchor="middle">JSON response</text>
+      </svg></div>
+      <h3 id="s-title"></h3>
+      <p id="s-text"></p>
+      <pre><code id="s-code"></code></pre>
+      <div class="ctrl">
+        <div class="dots" id="dots" role="group" aria-label="Choose a step"></div>
+        <div class="go">
+          <button class="btn" id="prev" type="button">Back</button>
+          <button class="btn pri" id="next" type="button">Next step</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="scroll">
+    <a href="#web">How the web works</a>
+    <a href="#server">Your first server</a>
+    <a href="#api">Designing APIs</a>
+    <a href="#data">Databases</a>
+    <a href="#security">Auth and security</a>
+    <a href="#logic">Business logic</a>
+    <a href="#testing">Testing and tools</a>
+    <a href="#deploy">Going live</a>
+    <a href="#scale">Advanced and scale</a>
+    <a href="#roadmap">Roadmap</a>
+    <a href="#practice">Practice tasks</a>
+    <a href="#checklist">Launch checklist</a>
+    <a href="#glossary">Glossary</a>
+  </div>
+</nav>
+
+<main>
+
+<!-- ============ WEB ============ -->
+<section class="band" id="web"><div class="wrap">
+  <span class="stage">Beginner</span>
+  <h2>The web is just requests and responses</h2>
+  <p class="lead">A browser (the client) asks, a server answers. The backend is everything on the server side of that conversation.</p>
+  <div class="cols">
+    <div>
+      <h3>Why a backend exists at all</h3>
+      <p>The frontend runs on the visitor's computer, so the visitor controls it completely. They can read its code, change prices in it and send any request they like. Anything that must be shared, trusted or kept secret therefore lives on the server:</p>
+      <ul>
+        <li><strong>Shared data.</strong> Books, orders and accounts must be the same for every visitor, so they live in one database.</li>
+        <li><strong>Rules you can trust.</strong> The final price, the stock check, "is this person an admin" and "has this person paid for this PDF" are decided by your code, not theirs.</li>
+        <li><strong>Secrets and paid files.</strong> Passwords, payment keys, database files and the PDFs you sell never leave the server unless your code says so.</li>
+      </ul>
+
+      <h3>Reading a URL</h3>
+      <p><code>http://localhost:8000/api/books?subject=Physics</code> breaks down into:</p>
+      <table class="stack">
+        <thead><tr><th>Part</th><th>Example</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td>Scheme</td><td><code>http</code></td><td>The protocol. <code>https</code> is the same thing, encrypted.</td></tr>
+          <tr><td>Host</td><td><code>localhost</code></td><td>Which computer. <code>localhost</code> means "this one". Real domains are turned into an IP address by DNS.</td></tr>
+          <tr><td>Port</td><td><code>8000</code></td><td>Which program on that computer. HTTP defaults to 80 and HTTPS to 443, so real sites hide it.</td></tr>
+          <tr><td>Path</td><td><code>/api/books</code></td><td>Which resource you want. Your router matches on this.</td></tr>
+          <tr><td>Query</td><td><code>?subject=Physics</code></td><td>Optional settings, such as filters, sorting or page number.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>What a request and a response contain</h3>
+      <p>A request has a <strong>method</strong> (what to do), a <strong>path</strong>, <strong>headers</strong> (extra information such as cookies and content type) and, for some methods, a <strong>body</strong> (the data). A response has a <strong>status code</strong>, headers and a body. The step-through at the top shows both in full.</p>
+      <table class="stack">
+        <thead><tr><th>Method</th><th>Used for</th><th>Example in the store</th></tr></thead>
+        <tbody>
+          <tr><td><code>GET</code></td><td>Read something. Never changes data.</td><td><code>GET /api/books/1</code></td></tr>
+          <tr><td><code>POST</code></td><td>Create something or trigger an action</td><td><code>POST /api/orders</code></td></tr>
+          <tr><td><code>PUT</code></td><td>Replace a whole thing</td><td><code>PUT /api/admin/books/1</code></td></tr>
+          <tr><td><code>PATCH</code></td><td>Change part of a thing</td><td><code>PATCH /api/admin/orders/2</code></td></tr>
+          <tr><td><code>DELETE</code></td><td>Remove a thing</td><td><code>DELETE /api/admin/books/1</code></td></tr>
+        </tbody>
+      </table>
+
+      <h3>Status codes tell the client what happened</h3>
+      <table class="stack">
+        <thead><tr><th>Code</th><th>Meaning</th><th>When the store sends it</th></tr></thead>
+        <tbody>
+          <tr><td>200 OK</td><td>It worked</td><td>Any successful read or update</td></tr>
+          <tr><td>201 Created</td><td>Something new was made</td><td>Sign-up, new order, new book</td></tr>
+          <tr><td>400 Bad Request</td><td>Your data is wrong</td><td>Empty address, invalid email, cash on delivery for a PDF</td></tr>
+          <tr><td>401 Unauthorized</td><td>Sign in first</td><td>Checking out as a guest</td></tr>
+          <tr><td>403 Forbidden</td><td>Signed in, but not allowed</td><td>A customer calling an admin route, or a PDF from a cancelled order</td></tr>
+          <tr><td>404 Not Found</td><td>No such thing</td><td>Unknown book id, or someone else's order or download</td></tr>
+          <tr><td>409 Conflict</td><td>Clashes with current state</td><td>Email already registered, last print copy just sold</td></tr>
+          <tr><td>413 / 415</td><td>Body too big / wrong format</td><td>Over 1&nbsp;MB, or not JSON</td></tr>
+          <tr><td>500 Server Error</td><td>Your code crashed</td><td>An unexpected bug. Details go to the log, never the visitor.</td></tr>
+        </tbody>
+      </table>
+      <p>Rule of thumb: <strong>2xx</strong> means success, <strong>4xx</strong> means the client made a mistake, and <strong>5xx</strong> means the server did.</p>
+
+      <h3>JSON and statelessness</h3>
+      <p>APIs usually send data as <strong>JSON</strong>, a text format that almost every language can read: <code>{"title": "Introduction to Algorithms", "printCents": 9999}</code>. HTTP is also <strong>stateless</strong>: each request stands alone, and the server does not remember the previous one. That's why a login works by giving the browser a <strong>cookie</strong>. The browser sends it back with every request, and the server uses it to recognise you each time.</p>
+    </div>
+    <aside>
+      <div class="box">
+        <h4>In the store</h4>
+        <ul>
+          <li>Every API path starts with <code>/api/</code>; everything else is a file from <code>frontend/</code>.</li>
+          <li>The login cookie is called <code>hmc_session</code>.</li>
+          <li>Errors always come back as <code>{"error": "message"}</code>.</li>
+          <li>The one response that isn't JSON is a PDF download: <code>Content-Type: application/pdf</code>, sent as an attachment.</li>
+        </ul>
+      </div>
+      <div class="box try">
+        <h4>Try it</h4>
+        <p>Start the store, press <strong>F12</strong> in your browser and open the <strong>Network</strong> tab. Click around the shop and open any <code>/api/</code> request to see its method, status, headers and JSON.</p>
+        <p>Or call the API from PowerShell:</p>
+        <pre><code>curl.exe "http://localhost:8000/api/books?subject=Physics"</code></pre>
+      </div>
+    </aside>
+  </div>
+</div></section>
+
+<!-- ============ SERVER ============ -->
+<section class="band" id="server"><div class="wrap">
+  <span class="stage">Beginner</span>
+  <h2>A server is a loop: listen, route, respond</h2>
+  <p class="lead">Every backend, in every language, does the same three things. Frameworks just make each step shorter.</p>
+  <div class="cols">
+    <div>
+      <ol>
+        <li><strong>Listen</strong> on a port and wait for a request.</li>
+        <li><strong>Route</strong>: look at the method and path, and pick the function that handles it.</li>
+        <li><strong>Respond</strong>: run that function and send back a status, headers and a body.</li>
+      </ol>
+
+      <h3>A complete server with only Python's standard library</h3>
+      <p>This is the same approach the store uses, cut down to the minimum. Save it as <code>hello.py</code>, run <code>python hello.py</code>, then open <code>http://localhost:8001/api/hello</code>.</p>
+      <div class="code"><div class="bar"><span>hello.py</span></div><pre><code>import json
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):                      # runs for every GET request
+        if self.path == "/api/hello":      # routing
+            body = json.dumps({"message": "Hello!"}).encode()
+            self.send_response(200)        # status
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)         # body
+        else:
+            self.send_error(404)
+
+HTTPServer(("127.0.0.1", 8001), Handler).serve_forever()   # listen</code></pre></div>
+
+      <h3>The same thing with a framework</h3>
+      <p>A framework handles parsing, routing and JSON for you. These do exactly what the code above does:</p>
+      <div class="code"><div class="bar"><span>Python · Flask</span></div><pre><code>from flask import Flask
+app = Flask(__name__)
+
+@app.get("/api/hello")
+def hello():
+    return {"message": "Hello!"}
+
+app.run(port=8001)</code></pre></div>
+      <div class="code"><div class="bar"><span>JavaScript · Express (Node.js)</span></div><pre><code>const express = require("express");
+const app = express();
+
+app.get("/api/hello", (req, res) =&gt; res.json({ message: "Hello!" }));
+
+app.listen(8001);</code></pre></div>
+      <p>The store doesn't use a framework, so you can see every step. For real projects, use one. Python frameworks are installed with <code>pip</code>. The Python currently on your PC (from MSYS2) doesn't include pip, so install Python from python.org, which does.</p>
+
+      <h3>Choosing a language and framework</h3>
+      <table class="stack">
+        <thead><tr><th>Language</th><th>Frameworks</th><th>Good to know</th></tr></thead>
+        <tbody>
+          <tr><td>Python</td><td>Flask, FastAPI, Django</td><td>Flask is small and easy to learn. FastAPI checks your input and writes API docs automatically. Django includes an admin panel, database tools and logins.</td></tr>
+          <tr><td>JavaScript / TypeScript</td><td>Express, Fastify, NestJS</td><td>The same language as your frontend. Very common for startups.</td></tr>
+          <tr><td>Java</td><td>Spring Boot</td><td>Popular in large companies and banks. More setup, very robust.</td></tr>
+          <tr><td>Others</td><td>Go, C# (ASP.NET Core), PHP (Laravel), Ruby (Rails)</td><td>All are fine. The ideas in this guide carry over unchanged.</td></tr>
+        </tbody>
+      </table>
+      <p>Pick one and go deep rather than sampling all of them. Since your store is already in Python, a sensible next step is Flask or FastAPI.</p>
+
+      <h3>The three ways a request carries input</h3>
+      <ul>
+        <li><strong>Path parameters</strong> pick one thing: the <code>1</code> in <code>/api/books/1</code>. The store's router turns <code>&lt;id&gt;</code> into a number.</li>
+        <li><strong>Query parameters</strong> are optional settings: <code>?q=calculus&amp;sort=price-asc</code>. Read with <code>req.arg("q")</code>.</li>
+        <li><strong>The body</strong> carries the data you're sending, usually JSON. Read with <code>req.body</code>.</li>
+      </ul>
+    </div>
+    <aside>
+      <div class="box">
+        <h4>Read the store's code in this order</h4>
+        <ol>
+          <li><code>server.py</code> (project folder)</li>
+          <li><code>backend/server.py</code></li>
+          <li><code>backend/router.py</code></li>
+          <li><code>backend/routes/books.py</code></li>
+          <li><code>backend/db.py</code> and <code>seed_data.py</code></li>
+          <li><code>backend/auth.py</code> and <code>routes/account.py</code></li>
+          <li><code>backend/pricing.py</code> and <code>routes/orders.py</code></li>
+          <li><code>backend/routes/library.py</code> and <code>ebooks.py</code></li>
+          <li><code>backend/routes/admin.py</code></li>
+        </ol>
+      </div>
+      <div class="box try">
+        <h4>Try it: your first endpoint</h4>
+        <p>Add this to <code>backend/routes/misc.py</code>, restart the server and open <code>/api/hello?name=Sam</code>.</p>
+        <pre><code>@route("GET", "/api/hello")
+def hello(req):
+    name = req.arg("name", "world")
+    return {"message": f"Hello, {name}!"}</code></pre>
+      </div>
+    </aside>
+  </div>
+</div></section>
+
+<!-- ============ API ============ -->
+<section class="band" id="api"><div class="wrap">
+  <span class="stage">Beginner to intermediate</span>
+  <h2>A good API is predictable</h2>
+  <p class="lead">The frontend, a mobile app or another developer should be able to guess how your API works after seeing two endpoints.</p>
+  <div class="cols">
+    <div>
+      <h3>REST: nouns in the path, verbs in the method</h3>
+      <p>Name things, not actions: <code>GET /api/books</code> rather than <code>/api/getBooks</code>. The method says what to do with the thing. These four operations, create, read, update and delete, are called <strong>CRUD</strong>, and most features are built from them.</p>
+      <table class="stack">
+        <thead><tr><th>Do this</th><th>Not this</th></tr></thead>
+        <tbody>
+          <tr><td><code>GET /api/orders/2</code></td><td><code>GET /api/getOrder?id=2</code></td></tr>
+          <tr><td><code>POST /api/orders</code></td><td><code>POST /api/createNewOrder</code></td></tr>
+          <tr><td><code>PATCH /api/admin/orders/2</code> with <code>{"status": "shipped"}</code></td><td><code>GET /api/shipOrder/2</code> (a GET must never change data)</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Be consistent everywhere</h3>
+      <ul>
+        <li>One error shape for every failure. The store always sends <code>{"error": "..."}</code> with a matching status code.</li>
+        <li>One naming style. The store's API uses <code>camelCase</code> (<code>printCents</code>), while the database uses <code>snake_case</code> (<code>print_cents</code>); <code>book_out()</code> converts between them.</li>
+        <li>One money format. The store always sends whole cents.</li>
+        <li>Never send internal fields. <code>auth.public_user()</code> leaves out the password hash.</li>
+      </ul>
+
+      <h3>Lists need paging, filtering and sorting</h3>
+      <p>Returning every row works for 123 books but not for 120,000. Accept <code>?page=2&amp;limit=20</code> (or a <strong>cursor</strong>, "give me 20 after id 340", which is faster for huge tables) and send back the total count so the frontend can show page links. The store already filters, sorts and accepts a <code>limit</code>; full paging is one of your practice tasks.</p>
+
+      <h3>Idempotency: what happens if a request is sent twice?</h3>
+      <p>An operation is <strong>idempotent</strong> if doing it twice has the same effect as once. GET, PUT and DELETE should be. POST isn't, so a double-click on "Place order" over a slow connection could create two orders. The checkout page disables the button while it waits. Payment APIs go further: the client sends a unique <code>Idempotency-Key</code> header, and the server ignores repeats of the same key.</p>
+
+      <h3>Version and document it</h3>
+      <p>When other apps rely on your API, put a version in the path (<code>/api/v1/...</code>) so you can change things later without breaking them. Describe every endpoint in an <strong>OpenAPI</strong> file, which tools can turn into interactive docs. FastAPI writes this file for you automatically. The store's endpoints are listed in its README.</p>
+    </div>
+    <aside>
+      <div class="box">
+        <h4>In the store</h4>
+        <ul>
+          <li>All 23 routes are listed in the README's API reference.</li>
+          <li>Search, filters and sorting: <code>list_books()</code> in <code>routes/books.py</code>.</li>
+          <li>Output shaping: <code>book_out()</code> and <code>order_out()</code>.</li>
+        </ul>
+      </div>
+      <div class="box try">
+        <h4>Try it</h4>
+        <p>Design, on paper, the endpoints for a wishlist: add an item, remove it, list mine. Which methods, paths and status codes would you use? Compare with how <code>/api/orders</code> is built.</p>
+      </div>
+    </aside>
+  </div>
+</div></section>
+
+<!-- ============ DATA ============ -->
+<section class="band" id="data"><div class="wrap">
+  <span class="stage">Intermediate</span>
+  <h2>The database is the single source of truth</h2>
+  <p class="lead">Your code can restart, crash or run on five machines at once. The database is what remembers.</p>
+  <div class="cols">
+    <div>
+      <h3>Why not just save to a JSON file?</h3>
+      <p>Two people checking out at the same moment would overwrite each other's changes, and a crash halfway through a save could leave half-written data. A database handles <strong>many users at once</strong>, can <strong>search quickly</strong>, <strong>enforces rules</strong> (no negative stock, no duplicate emails) and supports <strong>transactions</strong>, which are all-or-nothing changes.</p>
+
+      <h3>Tables, keys and relationships</h3>
+      <p>A relational database stores data in <strong>tables</strong> of rows and columns. Each row has a <strong>primary key</strong> (<code>id</code>) that identifies it. A <strong>foreign key</strong> stores another row's id to link the two, such as <code>orders.user_id</code> pointing to a user.</p>
+      <figure>
+        <div class="scroll">
+        <svg viewBox="0 0 760 250" role="img" aria-label="The store's tables: a user has many sessions and places many orders; each order contains many order items; each order item refers to one book, in print or PDF format; subscribers stand alone.">
+          <defs><marker id="dh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="context-stroke" stroke-width="1.6"/></marker></defs>
+          <g class="d">
+            <rect x="20" y="20" width="170" height="72" rx="10"/><text class="t" x="34" y="44">users</text><text class="s" x="34" y="66">id, name, email</text><text class="s" x="34" y="82">password_hash, is_admin</text>
+            <rect x="20" y="158" width="170" height="72" rx="10"/><text class="t" x="34" y="182">sessions</text><text class="s" x="34" y="204">token_hash</text><text class="s" x="34" y="220">user_id, expires_at</text>
+            <rect class="hl" x="295" y="20" width="170" height="72" rx="10"/><text class="t" x="309" y="44">orders</text><text class="s" x="309" y="66">id, user_id, status</text><text class="s" x="309" y="82">total_cents, ship_*</text>
+            <rect class="hl" x="295" y="158" width="170" height="72" rx="10"/><text class="t" x="309" y="182">order_items</text><text class="s" x="309" y="204">order_id, book_id</text><text class="s" x="309" y="220">format, price_cents</text>
+            <rect x="570" y="158" width="170" height="72" rx="10"/><text class="t" x="584" y="182">books</text><text class="s" x="584" y="204">id, title, authors</text><text class="s" x="584" y="220">print_cents, pdf_cents</text>
+            <rect x="570" y="20" width="170" height="72" rx="10"/><text class="t" x="584" y="44">subscribers</text><text class="s" x="584" y="66">id, email</text><text class="s" x="584" y="82">created_at</text>
+            <line x1="190" y1="56" x2="293" y2="56" marker-end="url(#dh)"/><text class="a" x="241" y="48" text-anchor="middle">places many</text>
+            <line x1="105" y1="92" x2="105" y2="156" marker-end="url(#dh)"/><text class="a" x="114" y="128">signs in as</text>
+            <line x1="380" y1="92" x2="380" y2="156" marker-end="url(#dh)"/><text class="a" x="389" y="128">contains many</text>
+            <line x1="465" y1="194" x2="568" y2="194" marker-end="url(#dh)"/><text class="a" x="516" y="186" text-anchor="middle">refers to</text>
+          </g>
+        </svg>
+        </div>
+        <figcaption>The store's six tables. One user places many orders, each order contains many items, and each item points at one book in one format, print or PDF. The two highlighted tables are written together in one transaction when an order is placed.</figcaption>
+      </figure>
+
+      <h3>The SQL you'll use every day</h3>
+      <div class="code"><div class="bar"><span>SQL</span></div><pre><code>-- create a table, with rules the database enforces
+CREATE TABLE books (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    title       TEXT    NOT NULL,
+    print_cents INTEGER NOT NULL CHECK (print_cents &gt;= 0),
+    pdf_cents   INTEGER,            -- NULL means no PDF edition
+    stock       INTEGER NOT NULL DEFAULT 0 CHECK (stock &gt;= 0)
+);
+
+INSERT INTO books (title, print_cents, pdf_cents, stock)
+     VALUES ('Calculus', 8999, 5399, 30);
+
+SELECT title, print_cents FROM books
+ WHERE print_cents &lt; 5000 ORDER BY print_cents DESC LIMIT 10;
+
+UPDATE books SET stock = stock - 1 WHERE id = 9;
+DELETE FROM books WHERE id = 9;
+
+-- JOIN: combine tables through a foreign key
+SELECT o.id, u.email, o.total_cents
+  FROM orders o JOIN users u ON u.id = o.user_id;
+
+-- GROUP BY: one summary row per group
+SELECT subject, COUNT(*) AS how_many FROM books GROUP BY subject;</code></pre></div>
+
+      <h3>Constraints and indexes</h3>
+      <p><strong>Constraints</strong> are rules the database refuses to break, even if your code has a bug: <code>NOT NULL</code>, <code>UNIQUE</code> (the email column), <code>CHECK (stock &gt;= 0)</code>, <code>CHECK (format IN ('print', 'pdf'))</code> on order items, and foreign keys. An <strong>index</strong> is like the index at the back of a book: it makes lookups on a column fast, at the cost of slightly slower writes. Add one to columns you often search, filter or join on, such as <code>orders.user_id</code>.</p>
+
+      <h3>Transactions: all or nothing</h3>
+      <p>Placing an order touches three tables. If the server crashed after reducing stock but before saving the order, the stock would simply vanish. A <strong>transaction</strong> groups the changes: either all of them are saved (<code>COMMIT</code>) or none are (<code>ROLLBACK</code>). The store runs each API request in one transaction, committing at the end and rolling back on any error.</p>
+
+      <h3>SQL injection: the classic mistake</h3>
+      <div class="code"><div class="bar"><span>Python</span></div><pre><code># DANGEROUS: the visitor's text becomes part of the SQL itself.
+email = "' OR 1=1 --"
+conn.execute(f"SELECT * FROM users WHERE email = '{email}'")
+# becomes: ... WHERE email = '' OR 1=1 --'   (matches every user)
+
+# SAFE: the ? placeholder always treats the value as data
+conn.execute("SELECT * FROM users WHERE email = ?", (email,))</code></pre></div>
+      <p>Never build SQL by joining strings with user input. Every query in the store uses <code>?</code> placeholders. Search goes one step further and escapes <code>%</code> and <code>_</code>, which <code>LIKE</code> would otherwise treat as wildcards (<code>_like()</code> in <code>routes/books.py</code>).</p>
+
+      <h3>Habits that prevent painful bugs</h3>
+      <ul>
+        <li><strong>Store money as whole cents</strong> (integers). Decimals like 0.1 + 0.2 are not exact in most languages.</li>
+        <li><strong>Copy data that must not change later.</strong> <code>order_items</code> stores the book's title, authors and price at the time of purchase, so editing or deleting a book never rewrites old receipts, and a PDF someone bought stays downloadable.</li>
+        <li><strong>Keep one value per column, until you have a reason not to.</strong> The store keeps a book's degree programmes as <code>cs,math</code> in one column, which is fine for four fixed values. If the list grew, or each link needed its own data, the proper design is a <strong>join table</strong>, <code>book_programs(book_id, program)</code>, with one row per pair.</li>
+        <li><strong>Store times in UTC</strong> and convert to local time only when displaying them.</li>
+        <li><strong>Change your schema with migrations.</strong> The store creates tables with <code>CREATE TABLE IF NOT EXISTS</code>, which does nothing to a table that already exists. Adding a column to a live database needs an <code>ALTER TABLE</code> script. Tools like Alembic or Django migrations keep those scripts versioned and run them in order. When this store switched from selling products to selling books, it simply started a new database file. That's fine for a demo with no real orders; a live shop would need a migration that keeps every customer and order.</li>
+      </ul>
+
+      <h3>Beyond SQLite</h3>
+      <p>SQLite stores the whole database in one file and is perfect for learning and small sites, but only one write can happen at a time. Production sites with many users usually move to <strong>PostgreSQL</strong> (or MySQL), which runs as its own server. An <strong>ORM</strong> (SQLAlchemy, the Django ORM, Prisma) lets you work with rows as objects instead of writing SQL by hand. Learn SQL first anyway, because the ORM generates it and you'll need to read it when something is slow. <strong>NoSQL</strong> stores, such as MongoDB (documents) or Redis (in-memory key-value), are useful for particular jobs, but a relational database is the right default for shops, bookings and anything with money.</p>
+    </div>
+    <aside>
+      <div class="box">
+        <h4>In the store</h4>
+        <ul>
+          <li>Schema and seeding: <code>backend/db.py</code>, with the 123 books in <code>seed_data.py</code></li>
+          <li>The data file: <code>data/collective.db</code></li>
+          <li>Atomic stock update: <code>create_order()</code> in <code>routes/orders.py</code></li>
+          <li>Per-request transaction: <code>_handle_api()</code> in <code>backend/server.py</code></li>
+        </ul>
+      </div>
+      <div class="box">
+        <h4>Look inside your database</h4>
+        <p>Install the free <strong>DB Browser for SQLite</strong>, open <code>data/collective.db</code> and run the queries on the left. Stop the server before you edit any data there.</p>
+      </div>
+      <div class="box try">
+        <h4>Try it</h4>
+        <p>Write one query that lists each customer's email with their number of orders and total spent, highest first. Hint: <code>JOIN</code>, <code>GROUP BY u.id</code>, <code>SUM(o.total_cents)</code>.</p>
+      </div>
+    </aside>
+  </div>
+</div></section>
+
+<!-- ============ SECURITY ============ -->
+<section class="band" id="security"><div class="wrap">
+  <span class="stage">Intermediate</span>
+  <h2>Never trust the browser: identity and security</h2>
+  <p class="lead">Assume every request could have been crafted by an attacker, because it could. Security is a set of habits applied on every route.</p>
+  <div class="cols">
+    <div>
+      <h3>Authentication vs authorization</h3>
+      <p><strong>Authentication</strong> asks who you are (sign in). <strong>Authorization</strong> asks what you are allowed to do (admin only, or only your own orders). Both must be checked on the server for every request. Hiding a button in the frontend is not security; the API must refuse the action too.</p>
+
+      <h3>Storing passwords</h3>
+      <p>Never store a password as typed, and never encrypt it (encryption can be undone). Store a <strong>hash</strong>: a one-way scramble. Use an algorithm that is deliberately slow and adds a random <strong>salt</strong> per user, so stolen hashes are expensive to crack and identical passwords look different. Good choices are Argon2id, bcrypt, scrypt or PBKDF2. The store uses PBKDF2-SHA256 and compares hashes in constant time.</p>
+      <div class="code"><div class="bar"><span>backend/auth.py</span></div><pre><code>salt = secrets.token_bytes(16)
+digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, PBKDF2_ITERATIONS)
+stored = f"pbkdf2_sha256${PBKDF2_ITERATIONS}${salt.hex()}${digest.hex()}"</code></pre></div>
+      <p>The store uses 240,000 iterations. OWASP's current guidance for PBKDF2-SHA256 is 600,000, so raise <code>PBKDF2_ITERATIONS</code> before going live. Existing users keep working, because each stored hash records the count it was made with.</p>
+
+      <h3>Staying signed in: sessions or tokens</h3>
+      <table class="stack">
+        <thead><tr><th></th><th>Server sessions (this store)</th><th>Tokens (JWT)</th></tr></thead>
+        <tbody>
+          <tr><td>How it works</td><td>A random id in a cookie; the server looks it up in a sessions table</td><td>A signed token holding the user id; the server checks the signature, with no lookup</td></tr>
+          <tr><td>Sign out</td><td>Delete the row and it's gone immediately</td><td>Hard: the token stays valid until it expires</td></tr>
+          <tr><td>Best for</td><td>Websites</td><td>Mobile apps and service-to-service APIs</td></tr>
+        </tbody>
+      </table>
+      <p>Cookie settings matter. <code>HttpOnly</code> stops page scripts from reading the cookie, so injected code can't steal it. <code>Secure</code> sends it only over HTTPS (add this in production; the store leaves it off because <code>localhost</code> runs on plain HTTP). <code>SameSite=Lax</code> stops other sites from making signed-in requests for you. The store also keeps only a hash of each session token.</p>
+
+      <h3>The attacks to know, and the defence for each</h3>
+      <table class="stack">
+        <thead><tr><th>Attack</th><th>What happens</th><th>Defence in the store</th></tr></thead>
+        <tbody>
+          <tr><td>SQL injection</td><td>Input rewrites your query</td><td><code>?</code> placeholders in every query</td></tr>
+          <tr><td>XSS (cross-site scripting)</td><td>A book title containing <code>&lt;script&gt;</code> runs in other visitors' browsers</td><td>Escape all data before putting it in HTML (<code>esc()</code> in <code>ui.js</code>), plus a Content-Security-Policy header</td></tr>
+          <tr><td>CSRF (cross-site request forgery)</td><td>Another site makes your browser send a signed-in request</td><td><code>SameSite</code> cookie, and the API only accepts JSON</td></tr>
+          <tr><td>Broken access control (IDOR)</td><td>Changing <code>/orders/2</code> to <code>/orders/3</code> shows someone else's order, or another download id fetches a PDF someone else paid for</td><td>Check ownership on every lookup (<code>get_order()</code>, <code>download()</code>)</td></tr>
+          <tr><td>Mass assignment</td><td>A sign-up request sneaks in <code>"is_admin": true</code></td><td>Copy only the fields you expect: <code>register()</code> reads just name, email and password</td></tr>
+          <tr><td>Path traversal</td><td><code>/../backend/config.py</code> downloads your code</td><td>Resolve the path and confirm it is inside <code>frontend/</code>. PDFs live in <code>ebooks/</code>, which is never served as a folder, and <code>licensed_file()</code> checks every file name</td></tr>
+          <tr><td>Sharing paid files</td><td>A download link gets passed around, or a shared cache keeps a copy</td><td>No public file links: every download goes through a route that checks the signed-in buyer, and is sent with <code>Cache-Control: private, no-store</code></td></tr>
+          <tr><td>Brute force</td><td>Millions of password guesses</td><td>Rate limiting. The store doesn't have this yet; it's a practice task.</td></tr>
+          <tr><td>Leaked secrets</td><td>Keys pushed to GitHub</td><td>Environment variables, and <code>.gitignore</code> for data and keys</td></tr>
+          <tr><td>Leaky errors</td><td>A stack trace reveals your internals</td><td>A generic 500 to the client, details only in the server log</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Validate everything that comes in</h3>
+      <p>Check type, length, format and range for every field, on the server, even if the frontend already checked: anyone can skip the frontend. The store's <code>validation.py</code> does this and limits request bodies to 1&nbsp;MB.</p>
+
+      <h3>CORS, HTTPS and security headers</h3>
+      <p>Browsers block JavaScript on one site from reading responses from another site's API unless that API allows it with <strong>CORS</strong> headers. The store serves pages and API from the same address, so it needs none. If you ever enable CORS, list the exact sites allowed rather than <code>*</code>. In production, serve everything over <strong>HTTPS</strong> so passwords and cookies are encrypted on the network. Security headers like <code>Content-Security-Policy</code>, <code>X-Frame-Options</code> and <code>X-Content-Type-Options</code> add further protection; the store sets them in <code>SECURITY_HEADERS</code>.</p>
+
+      <h3>Further topics</h3>
+      <ul>
+        <li><strong>"Sign in with Google"</strong> uses OAuth 2.0 and OpenID Connect. Use a well-tested library rather than writing it yourself.</li>
+        <li><strong>Two-factor authentication</strong> (codes from an authenticator app) and <strong>passkeys</strong> (WebAuthn) protect accounts even when a password leaks.</li>
+        <li><strong>Password reset</strong>: email a random, single-use link that expires within an hour, and store only its hash.</li>
+        <li>Read the <strong>OWASP Top 10</strong>, the standard list of web security risks.</li>
+      </ul>
+    </div>
+    <aside>
+      <div class="box">
+        <h4>In the store</h4>
+        <ul>
+          <li>Hashing and sessions: <code>backend/auth.py</code></li>
+          <li>Sign up and sign in: <code>routes/account.py</code></li>
+          <li>Admin and sign-in checks: <code>route.auth</code> in <code>_handle_api()</code></li>
+          <li>Security headers and path checks: <code>backend/server.py</code></li>
+          <li>Download checks: <code>download()</code> in <code>routes/library.py</code></li>
+        </ul>
+      </div>
+      <div class="box try">
+        <h4>Try it</h4>
+        <p>Sign in as a customer. In the browser's Network tab, copy the request for one of your orders and change the id to an order that isn't yours. Confirm you get a 404, then find the line in <code>get_order()</code> that causes it.</p>
+        <p>Then create a second account, buy a PDF with each, and try downloading the other account's item from <code>/api/library/&lt;id&gt;/download</code>.</p>
+      </div>
+    </aside>
+  </div>
+</div></section>
+
+<!-- ============ LOGIC ============ -->
+<section class="band" id="logic"><div class="wrap">
+  <span class="stage">Intermediate</span>
+  <h2>Business rules live on the server, in clear layers</h2>
+  <p class="lead">Routes handle HTTP, services hold the rules, the data layer talks to the database. Keeping them apart is what stops a project turning into a tangle.</p>
+  <div class="cols">
+    <div>
+      <h3>Layers</h3>
+      <table class="stack">
+        <thead><tr><th>Layer</th><th>Its only job</th><th>In the store</th></tr></thead>
+        <tbody>
+          <tr><td>Routes (controllers)</td><td>Read the request, call the right logic, shape the response</td><td><code>routes/*.py</code></td></tr>
+          <tr><td>Services (business logic)</td><td>The rules: pricing, coupons, stock, formats, who may do what</td><td><code>pricing.py</code>, <code>validation.py</code>, <code>auth.py</code>, <code>ebooks.py</code></td></tr>
+          <tr><td>Data access</td><td>SQL and connections</td><td><code>db.py</code>, plus queries inside routes</td></tr>
+        </tbody>
+      </table>
+      <p>The store keeps some SQL inside its routes, which is fine at this size. As a project grows, move those queries into their own functions (for example <code>orders_repo.create()</code>) so that rules can be tested without HTTP and the database can change without touching routes. Code that runs around every request, such as logging, sign-in checks and error handling, is called <strong>middleware</strong>. Here, <code>_handle_api()</code> plays that role.</p>
+
+      <h3>Race conditions</h3>
+      <p>Your server handles many requests at the same time. If two customers both read "stock = 1" and both then write "stock = 0", you have sold a book you don't have. The fix is to make the check and the change one atomic step:</p>
+      <div class="code"><div class="bar"><span>routes/orders.py</span></div><pre><code>for line in quote["lines"]:
+    if line["format"] != "print":
+        continue                 # a PDF has no stock to run out of
+    cur = req.conn.execute(
+        "UPDATE books SET stock = stock - ? WHERE id = ? AND stock &gt;= ?",
+        (line["quantity"], line["bookId"], line["quantity"]),
+    )
+    if cur.rowcount != 1:        # 0 rows changed: not enough copies left
+        raise ApiError(409, f"Sorry, the last print copies of {line['title']} just sold.")</code></pre></div>
+      <p>Other tools for the same problem: <code>UNIQUE</code> constraints, and in PostgreSQL <code>SELECT ... FOR UPDATE</code>, which locks the rows you're about to change.</p>
+
+      <h3>One book, two formats</h3>
+      <p>Many shops sell one thing in several forms: sizes, colours, or here, a print copy and a PDF. The cart, the order lines and the rules all have to know which one. In this store a cart line is identified by the pair <em>(book, format)</em>, and every order line stores its <code>format</code>, which a <code>CHECK</code> constraint limits to <code>'print'</code> or <code>'pdf'</code>. The two formats then follow different rules:</p>
+      <table class="stack">
+        <thead><tr><th>Rule</th><th>Print</th><th>PDF</th></tr></thead>
+        <tbody>
+          <tr><td>Stock</td><td>Counted, reserved at checkout</td><td>None: it can't sell out</td></tr>
+          <tr><td>Quantity</td><td>1 to 99, up to the copies in stock</td><td>Always 1: one licence per buyer</td></tr>
+          <tr><td>Shipping</td><td>Free once print books reach $100, otherwise $8</td><td>Never</td></tr>
+          <tr><td>Address</td><td>Required</td><td>Not asked for</td></tr>
+          <tr><td>Cash on delivery</td><td>Allowed</td><td>Refused, since nothing is delivered</td></tr>
+          <tr><td>First order status</td><td><code>pending</code>, then processing, shipped, delivered</td><td><code>delivered</code> straight away</td></tr>
+          <tr><td>When cancelled</td><td>Copies go back into stock</td><td>Download refused</td></tr>
+        </tbody>
+      </table>
+      <p>The quantity rule lives in <code>parse_items()</code>, shipping in <code>shipping_for()</code>, cancelling in <code>update_order_status()</code> and <code>download()</code>, and the rest in <code>create_order()</code>. Two details are easy to get wrong. The free-shipping threshold counts only the print books, so a $99.99 textbook plus a PDF still pays shipping. And an order with both formats gets both sets of rules: it needs an address, it can't be paid in cash, and its status follows the print books while the PDF is ready at once.</p>
+
+      <h3>Selling digital files</h3>
+      <p>A file someone paid for must never sit in a public folder, where anyone with the link could fetch it. Keep it outside the folder the web server serves, and send it only through a route that checks, on every request, that the signed-in user bought it:</p>
+      <div class="code"><div class="bar"><span>routes/library.py</span></div><pre><code>@route("GET", "/api/library/&lt;id&gt;/download", auth="user")
+def download(req, id):
+    item = req.conn.execute(
+        """
+        SELECT oi.*, o.user_id, o.status, o.id AS order_id
+        FROM order_items oi JOIN orders o ON o.id = oi.order_id
+        WHERE oi.id = ? AND oi.format = 'pdf'
+        """,
+        (id,),
+    ).fetchone()
+    # 404 rather than 403 for other people's items, so ids can't be probed.
+    if item is None or item["user_id"] != req.user["id"]:
+        raise ApiError(404, "Download not found.")
+    if item["status"] == "cancelled":
+        raise ApiError(403, "This order was cancelled, so the PDF is no longer available.")
+    ...
+    return FileResponse(data, filename, "application/pdf")</code></pre></div>
+      <p>Returning a <code>FileResponse</code> tells <code>server.py</code> to send bytes instead of JSON, with <code>Content-Disposition: attachment</code> so the browser saves the file, and <code>Cache-Control: private, no-store</code> so no proxy or shared cache keeps a copy. Other habits for digital goods:</p>
+      <ul>
+        <li><strong>Mark each copy.</strong> Stamping the buyer's name and order number on the file, as the store's sample PDFs do, discourages sharing without the hassle of DRM.</li>
+        <li><strong>Revoke access</strong> when an order is cancelled or refunded. Here that is the <code>status</code> check above.</li>
+        <li><strong>Large files</strong> shouldn't pass through your app at all. Keep them in private object storage and, after the access check, give the browser a <strong>signed URL</strong> that works for a few minutes.</li>
+        <li><strong>Only sell what you're licensed to sell.</strong> Until the owner adds a real file to <code>ebooks/</code>, the store generates a sample instead. <code>ebooks.py</code> writes that PDF with the standard library alone; real projects use a library such as ReportLab or WeasyPrint.</li>
+      </ul>
+
+      <h3>Errors and logs</h3>
+      <p>Have one place that turns errors into responses. Expected problems (bad input, not found) raise a specific error with a friendly message, like the store's <code>ApiError</code>. Anything unexpected becomes a generic 500, with the full details written to the log. Log every request's method, path, status and duration. Never log passwords, session tokens or card numbers.</p>
+
+      <h3>Configuration and secrets</h3>
+      <p>Anything that differs between your laptop and the live server (port, database address, API keys, admin password) belongs in <strong>environment variables</strong>, not in code. The store's <code>config.py</code> reads <code>HOST</code>, <code>PORT</code>, <code>ADMIN_EMAIL</code> and <code>ADMIN_PASSWORD</code> this way.</p>
+
+      <h3>Features real shops need</h3>
+      <ul>
+        <li><strong>Payments.</strong> Never let card numbers touch your server. Use a provider's hosted checkout (Stripe, PayPal or a local gateway): create a session on your server with amounts you calculated, send the customer to the provider's page, and mark the order as paid only when the provider's <strong>webhook</strong> (a request from their server to yours) confirms it. Always verify the webhook's signature. Every provider has a test mode with fake cards. The store's <em>Online payment (demo)</em> option marks where a real provider would plug in.</li>
+        <li><strong>Email.</strong> Order confirmations and password resets go through a transactional email service over SMTP or an API, never from your own mail server.</li>
+        <li><strong>Background jobs.</strong> Slow work such as sending email, resizing images or generating reports shouldn't make the customer wait. Put a job on a <strong>queue</strong> (Celery or RQ in Python, BullMQ in Node) and let a separate worker process it.</li>
+        <li><strong>File uploads.</strong> Check type and size, give files your own random names, and store them in object storage (S3 or compatible), not in the database.</li>
+      </ul>
+    </div>
+    <aside>
+      <div class="box">
+        <h4>In the store</h4>
+        <ul>
+          <li>Error handling for every route: <code>_handle_api()</code></li>
+          <li>Pricing, formats and shipping: <code>price_cart()</code> in <code>pricing.py</code></li>
+          <li>PDF access: <code>routes/library.py</code> and <code>ebooks.py</code></li>
+          <li>Cancelling: <code>update_order_status()</code> in <code>routes/admin.py</code> puts print copies back, and <code>download()</code> refuses cancelled orders</li>
+          <li>Settings: <code>backend/config.py</code></li>
+        </ul>
+      </div>
+      <div class="box try">
+        <h4>Try it</h4>
+        <p>Let customers cancel their own order while it is still <code>pending</code>. You'll need a new route, an ownership check, a status check and the same restocking logic the admin route uses. Move that logic into one shared function rather than copying it. Then decide about PDF-only orders: they are <code>delivered</code> at once, so should they be cancellable at all?</p>
+      </div>
+    </aside>
+  </div>
+</div></section>
+
+<!-- ============ TESTING ============ -->
+<section class="band" id="testing"><div class="wrap">
+  <span class="stage">Intermediate</span>
+  <h2>Tests let you change code without fear</h2>
+  <p class="lead">Without tests, every change risks breaking something you can't see. With them, you find out in seconds.</p>
+  <div class="cols">
+    <div>
+      <h3>Three kinds of test</h3>
+      <ul>
+        <li><strong>Unit tests</strong> check one function on its own, such as <code>coupon_discount()</code>. They are fast, so write lots of them.</li>
+        <li><strong>Integration tests</strong> call real endpoints against a throwaway test database. The store was checked with 74 of these before it was handed over, from search and coupons to downloads and permission checks.</li>
+        <li><strong>End-to-end tests</strong> drive a real browser through a whole flow, such as sign up, add to cart, check out (using Playwright or Cypress). They are slower, so keep a handful for the paths that matter most.</li>
+      </ul>
+      <div class="code"><div class="bar"><span>tests/test_pricing.py · run with pytest</span></div><pre><code>from backend.pricing import coupon_discount, parse_items, shipping_for
+
+def test_welcome10_takes_ten_percent():
+    assert coupon_discount("WELCOME10", 10_000) == (1_000, None)
+
+def test_semester20_needs_a_minimum_subtotal():
+    discount, error = coupon_discount("SEMESTER20", 5_000)
+    assert discount == 0 and error
+
+def test_free_shipping_once_print_books_reach_100_dollars():
+    assert shipping_for(10_000) == 0
+    assert shipping_for(9_999) == 800
+
+def test_pdf_only_orders_never_pay_shipping():
+    assert shipping_for(0) == 0
+
+def test_a_pdf_is_always_one_licence():
+    items = parse_items([{"bookId": 1, "format": "pdf", "quantity": 3}])
+    assert items == {(1, "pdf"): 1}</code></pre></div>
+      <p>Point tests at a separate database file so they never touch real data, and give each test the data it needs, so tests can run in any order.</p>
+
+      <h3>Tools worth learning early</h3>
+      <ul>
+        <li><strong>Git</strong>: commit small, working steps with clear messages, and use branches for experiments. The store's <code>.gitignore</code> already keeps the database and the paid PDFs (<code>ebooks/*.pdf</code>) out of the repository.</li>
+        <li><strong>An API client</strong> such as Bruno, Postman or Insomnia, to send requests by hand while you build.</li>
+        <li><strong>A formatter and linter</strong> (Ruff for Python) and <strong>type hints</strong> checked with mypy. They catch whole classes of bugs before you run anything.</li>
+        <li><strong>A debugger</strong>: set breakpoints in VS Code instead of adding print statements.</li>
+        <li><strong>CI</strong> (continuous integration), such as GitHub Actions: runs your tests automatically on every push, so a broken change can't slip through.</li>
+      </ul>
+    </div>
+    <aside>
+      <div class="box try">
+        <h4>Try it</h4>
+        <p>Install pytest (<code>python -m pip install pytest</code>), save the test file on the left as <code>tests/test_pricing.py</code> inside the project, and run <code>python -m pytest</code> from the project folder. Then add a test for an unknown coupon code.</p>
+      </div>
+      <div class="box">
+        <h4>What to test first</h4>
+        <ul>
+          <li>Anything involving money</li>
+          <li>Permission checks (admin-only, own orders only)</li>
+          <li>Every bug you fix: write a test that fails before the fix</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</div></section>
+
+<!-- ============ DEPLOY ============ -->
+<section class="band" id="deploy"><div class="wrap">
+  <span class="stage">Intermediate to advanced</span>
+  <h2>Going live takes more than <code>python server.py</code></h2>
+  <p class="lead">Your laptop is a workshop. A production server must be reachable, encrypted, restartable, backed up and watched.</p>
+  <div class="cols">
+    <div>
+      <figure>
+        <div class="scroll">
+        <svg viewBox="0 0 760 236" role="img" aria-label="Production setup: visitors connect over HTTPS to a reverse proxy, which forwards requests to two app servers that share one PostgreSQL database. Book covers and other static files are served from object storage through a CDN.">
+          <defs><marker id="ph" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="context-stroke" stroke-width="1.6"/></marker></defs>
+          <g class="d">
+            <rect x="10" y="72" width="110" height="52" rx="10"/><text class="t" x="65" y="103" text-anchor="middle">Visitors</text>
+            <rect class="hl" x="180" y="72" width="150" height="52" rx="10"/><text class="t" x="255" y="95" text-anchor="middle">Reverse proxy</text><text class="s" x="255" y="113" text-anchor="middle">Nginx or Caddy</text>
+            <rect x="390" y="26" width="150" height="52" rx="10"/><text class="t" x="465" y="49" text-anchor="middle">App server</text><text class="s" x="465" y="67" text-anchor="middle">Gunicorn/Uvicorn</text>
+            <rect x="390" y="118" width="150" height="52" rx="10"/><text class="t" x="465" y="141" text-anchor="middle">App server</text><text class="s" x="465" y="159" text-anchor="middle">same code</text>
+            <rect x="600" y="72" width="150" height="52" rx="10"/><text class="t" x="675" y="95" text-anchor="middle">PostgreSQL</text><text class="s" x="675" y="113" text-anchor="middle">backed up daily</text>
+            <rect x="600" y="166" width="150" height="52" rx="10"/><text class="t" x="675" y="189" text-anchor="middle">Covers + CDN</text><text class="s" x="675" y="207" text-anchor="middle">object storage</text>
+            <line x1="120" y1="98" x2="178" y2="98" marker-end="url(#ph)"/><text class="a" x="149" y="90" text-anchor="middle">HTTPS</text>
+            <path d="M330 90 L360 90 L360 52 L388 52" marker-end="url(#ph)"/>
+            <path d="M330 106 L360 106 L360 144 L388 144" marker-end="url(#ph)"/>
+            <text class="a" x="352" y="128" text-anchor="end">forwards</text>
+            <path d="M540 52 L570 52 L570 90 L598 90" marker-end="url(#ph)"/>
+            <path d="M540 144 L570 144 L570 106 L598 106" marker-end="url(#ph)"/>
+            <text class="a" x="582" y="66">SQL</text>
+            <path d="M65 124 L65 222 L590 222 L590 192 L598 192" marker-end="url(#ph)"/><text class="a" x="330" y="215" text-anchor="middle">covers load straight from the CDN</text>
+          </g>
+        </svg>
+        </div>
+        <figcaption>A typical small production setup. The proxy handles HTTPS and spreads traffic across app servers. The app servers keep nothing in memory between requests, so you can add more of them as traffic grows.</figcaption>
+      </figure>
+
+      <h3>What changes from your laptop</h3>
+      <ul>
+        <li><strong>A production web server.</strong> Python's own documentation says <code>http.server</code>, which the store uses, is not meant for production. Real deployments run a framework app under Gunicorn (WSGI) or Uvicorn (ASGI), which run several worker processes and restart them if they crash.</li>
+        <li><strong>A reverse proxy</strong> such as Nginx or Caddy sits in front of your app. It provides HTTPS (with free certificates from Let's Encrypt, which Caddy sets up automatically), serves static files quickly and passes API requests on.</li>
+        <li><strong>A domain name</strong> whose DNS records point to your server's IP address.</li>
+        <li><strong>A real database server</strong> (managed PostgreSQL is easiest) if you'll run more than one app server. SQLite can work on a single small server if you back up the file.</li>
+        <li><strong>Secrets as environment variables</strong>, set in your hosting dashboard, never committed to Git.</li>
+        <li><strong>Private storage for paid files.</strong> PDFs go in a private bucket (S3 or compatible) or on a disk only the app can read, never in the public static folder or on the CDN, and each one is sent only after the buyer check.</li>
+      </ul>
+
+      <h3>Where to host</h3>
+      <table class="stack">
+        <thead><tr><th>Option</th><th>Examples</th><th>Trade-off</th></tr></thead>
+        <tbody>
+          <tr><td>Platform as a service</td><td>Render, Railway, Fly.io, Heroku</td><td>Push your code and it runs. Least to manage, costs more as you grow.</td></tr>
+          <tr><td>Virtual private server</td><td>DigitalOcean, Hetzner, Linode</td><td>A Linux machine you manage yourself. Cheap, and you learn the most.</td></tr>
+          <tr><td>Big cloud</td><td>AWS, Google Cloud, Azure</td><td>Every service imaginable, and more complex to set up.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Containers</h3>
+      <p><strong>Docker</strong> packages your code, its language version and its dependencies into one image that runs the same everywhere: your laptop, a VPS or a platform. A Dockerfile for the store:</p>
+      <div class="code"><div class="bar"><span>Dockerfile</span></div><pre><code>FROM python:3.13-slim
+WORKDIR /app
+COPY . .
+ENV HOST=0.0.0.0 PORT=8000
+EXPOSE 8000
+CMD ["python", "server.py"]</code></pre></div>
+      <p>This is fine for practising deployment. For real customers, switch to a framework and a production server first, as described above. Keep the database and the licensed PDFs out of the image too: list <code>data/</code> and <code>ebooks/*.pdf</code> in a <code>.dockerignore</code> file, and give the container a volume or object storage for them instead.</p>
+
+      <h3>Keeping it running</h3>
+      <ul>
+        <li><strong>Backups</strong> that run automatically, and a restore you have actually tried. An untested backup is a hope, not a backup.</li>
+        <li><strong>Monitoring</strong>: an uptime check that alerts you when the site goes down, error tracking (such as Sentry) that reports crashes with details, and logs you can search.</li>
+        <li><strong>CI/CD</strong>: every push runs the tests and, if they pass, deploys automatically. Run database migrations before the new code starts.</li>
+      </ul>
+    </div>
+    <aside>
+      <div class="box">
+        <h4>Development vs production</h4>
+        <ul>
+          <li>HTTP becomes HTTPS everywhere</li>
+          <li>Debug output off; generic errors</li>
+          <li>Real secrets in environment variables</li>
+          <li>The <code>Secure</code> flag on cookies</li>
+          <li>Automated backups</li>
+        </ul>
+      </div>
+      <div class="box try">
+        <h4>Try it</h4>
+        <p>Install Docker Desktop, build the store's image with <code>docker build -t hm-collective .</code>, run it with <code>docker run -p 8000:8000 hm-collective</code>, and open <code>localhost:8000</code>. You've just run the same container you could deploy anywhere.</p>
+      </div>
+    </aside>
+  </div>
+</div></section>
+
+<!-- ============ SCALE ============ -->
+<section class="band" id="scale"><div class="wrap">
+  <span class="stage">Advanced</span>
+  <h2>Scale by measuring first, then removing the bottleneck</h2>
+  <p class="lead">Most sites never need clever architecture. When yours does, the slow part is almost always the database or a missing cache, rather than the language.</p>
+  <div class="cols">
+    <div>
+      <h3>Find the slow part</h3>
+      <p>Measure before changing anything: time each request, log slow queries, and ask the database how it runs a query (<code>EXPLAIN QUERY PLAN</code> in SQLite, <code>EXPLAIN ANALYZE</code> in PostgreSQL). The usual culprits are:</p>
+      <ul>
+        <li><strong>A missing index</strong>, which makes the database read every row.</li>
+        <li><strong>The N+1 problem</strong>: one query for a list of 50 orders, then 50 more queries, one for each order's books. The store's <code>my_orders()</code> avoids it by loading the items of every order in one <code>WHERE order_id IN (...)</code> query; a <code>JOIN</code> also works.</li>
+        <li><strong>Searches that can't use an index</strong>, such as the store's search, which runs <code>LIKE '%calculus%'</code> across seven columns. Full-text search (SQLite FTS5, PostgreSQL full-text) or a search engine (Meilisearch, Elasticsearch) fixes this.</li>
+      </ul>
+
+      <h3>Caching</h3>
+      <p>Store the result of expensive work so it isn't repeated. <strong>HTTP caching</strong> (<code>Cache-Control</code> and <code>ETag</code> headers) lets browsers and CDNs reuse responses. A <strong>CDN</strong> serves images, CSS and JavaScript from a server near each visitor. An <strong>application cache</strong> such as Redis keeps hot data in memory, like the subject list or the home page's reading lists. The hard part is knowing when to clear a cached value; start by caching only things that change rarely.</p>
+
+      <h3>Handling more traffic</h3>
+      <ul>
+        <li><strong>Concurrency.</strong> The store uses one thread per request. Production servers run several processes, each with threads, or use an <strong>async</strong> event loop (Node.js, FastAPI with asyncio), which is efficient when most time is spent waiting on the database or other services.</li>
+        <li><strong>Horizontal scaling.</strong> Run several identical app servers behind a load balancer. This only works if they are <strong>stateless</strong>: sessions, files and caches live in the database, object storage or Redis, never in one server's memory. The store's sessions are already in the database; its PDFs would have to move from the local <code>ebooks/</code> folder to shared object storage.</li>
+        <li><strong>Database scaling.</strong> Connection pooling first, then read replicas for heavy reading, and only much later splitting data across servers (sharding).</li>
+        <li><strong>Rate limiting</strong> protects you from abuse and from your own runaway clients. Use per-IP and per-user limits, and return 429 Too Many Requests.</li>
+        <li><strong>Queues and events</strong> smooth out spikes: accept the request quickly, then let workers process it.</li>
+      </ul>
+
+      <h3>Other styles and tools you'll meet</h3>
+      <ul>
+        <li><strong>Real time</strong>: WebSockets for two-way messages (chat, live dashboards), and Server-Sent Events for simple server-to-browser updates.</li>
+        <li><strong>GraphQL</strong> lets the client ask for exactly the fields it needs. <strong>gRPC</strong> provides fast, typed calls between your own services. REST remains the default for public web APIs.</li>
+        <li><strong>Microservices</strong> split one app into many small services. They help large teams work independently, but add network failures and complexity. Start with one well-organised app (a "monolith") and split only when you have a concrete reason.</li>
+        <li><strong>Observability</strong>: structured logs, metrics (request rate, error rate, response time) and distributed tracing (OpenTelemetry), so you can see where time goes across services.</li>
+      </ul>
+    </div>
+    <aside>
+      <div class="box">
+        <h4>Numbers worth knowing</h4>
+        <ul>
+          <li>Visitors notice delays above about 100&nbsp;ms; aim for API responses well under that.</li>
+          <li>A database query with a good index usually takes about a millisecond or less.</li>
+          <li>Each request across the internet adds tens of milliseconds, so fewer round trips beat faster code.</li>
+        </ul>
+      </div>
+      <div class="box try">
+        <h4>Try it</h4>
+        <p>In DB Browser for SQLite, run <code>EXPLAIN QUERY PLAN SELECT * FROM orders WHERE user_id = 1;</code> and look for "USING INDEX". Then try it on a column without an index, such as <code>status</code>, and compare.</p>
+      </div>
+    </aside>
+  </div>
+</div></section>
+
+<!-- ============ ROADMAP ============ -->
+<section class="band" id="roadmap"><div class="wrap">
+  <h2>Your roadmap, in order</h2>
+  <p class="lead">Each step builds on the one before. Don't move on until you can build the step's example from memory.</p>
+  <ol class="steps">
+    <li><strong>HTTP and JSON</strong><span>Read the store's requests in the Network tab until status codes, headers and bodies feel obvious.</span></li>
+    <li><strong>One language, properly</strong><span>Python: functions, classes, modules, exceptions, virtual environments and pip.</span></li>
+    <li><strong>SQL</strong><span>SELECT, JOIN, GROUP BY, indexes and transactions, practised on <code>data/collective.db</code>.</span></li>
+    <li><strong>A CRUD API by hand</strong><span>Add new endpoints to the store (practice tasks below) until routing and validation are second nature.</span></li>
+    <li><strong>Authentication and security</strong><span>Hashing, sessions, permission checks and the attack table above. Rate-limit the store's sign-in.</span></li>
+    <li><strong>A framework</strong><span>Rebuild the store's API in Flask or FastAPI, and notice what the framework now does for you.</span></li>
+    <li><strong>PostgreSQL, an ORM and migrations</strong><span>Move the rebuilt API to PostgreSQL with SQLAlchemy and Alembic.</span></li>
+    <li><strong>Tests, Git and CI</strong><span>Cover pricing and permissions with pytest, and run the tests on every push.</span></li>
+    <li><strong>Deploy</strong><span>Docker, a host, a domain and HTTPS, with backups and error tracking.</span></li>
+    <li><strong>Advanced topics, as you need them</strong><span>Payments with webhooks, caching, queues, real time and scaling.</span></li>
+  </ol>
+</div></section>
+
+<!-- ============ PRACTICE ============ -->
+<section class="band" id="practice"><div class="wrap">
+  <h2>Practice tasks on your own store</h2>
+  <p class="lead">Each one teaches a specific skill. Do them in order; the later ones assume the earlier ones.</p>
+  <div class="grid2">
+    <div class="box task"><h4>Hello endpoint <small>Routing</small></h4><p>Add <code>GET /api/hello</code> from the "Your first server" section, then make it greet the signed-in user by name.</p></div>
+    <div class="box task"><h4>Paginate books <small>API design</small></h4><p><code>/api/books</code> already takes <code>?limit=</code>. Add <code>?page=</code>, return <code>total</code>, and add page buttons to the shop.</p></div>
+    <div class="box task"><h4>Book reviews <small>Database</small></h4><p>Add a <code>reviews</code> table (user, book, 1–5 stars, text, one review per user per book). Only customers who bought the book, in either format, may post one. Show each book's average rating.</p></div>
+    <div class="box task"><h4>Rate-limit sign-in <small>Security</small></h4><p>After 5 failed attempts for an email within 15 minutes, refuse further tries with 429 until the time is up.</p></div>
+    <div class="box task"><h4>Cancel my order <small>Business logic</small></h4><p>Customers can cancel a pending order. Reuse one shared function for both this and the admin route: it puts print copies back and turns off PDF downloads.</p></div>
+    <div class="box task"><h4>Change password <small>Auth</small></h4><p>Require the current password, hash the new one, and sign out all other sessions for that user.</p></div>
+    <div class="box task"><h4>Download limits <small>Digital goods</small></h4><p>Add a <code>downloads</code> table and record every PDF download. Allow at most 10 per item per day, answer 429 after that, and show the count to the admin.</p></div>
+    <div class="box task"><h4>Test the money <small>Testing</small></h4><p>pytest tests for <code>pricing.py</code>, then integration tests that place an order against a temporary database.</p></div>
+    <div class="box task"><h4>Order emails <small>Background work</small></h4><p>Print an order confirmation to the console first, then send it through an email provider's sandbox.</p></div>
+    <div class="box task"><h4>Rebuild in FastAPI <small>Frameworks</small></h4><p>Port the books and auth routes, and compare the code size and the automatic API docs at <code>/docs</code>.</p></div>
+    <div class="box task"><h4>Test-mode payments <small>Integrations</small></h4><p>Stripe Checkout in test mode: create the session on the server, and mark orders as paid only from a verified webhook.</p></div>
+    <div class="box task"><h4>Ship it <small>Deployment</small></h4><p>Docker image, a free-tier host, a domain with HTTPS, automated backups, and an uptime alert.</p></div>
+  </div>
+</div></section>
+
+<!-- ============ CHECKLIST ============ -->
+<section class="band" id="checklist"><div class="wrap">
+  <h2>Before real customers use H&amp;M Collective</h2>
+  <p class="lead">H&amp;M Collective is a learning project. These are the gaps between it and a shop you can trust with real people's data and money.</p>
+  <div class="grid2">
+    <ul class="check">
+      <li>Change the admin email and password, using environment variables.</li>
+      <li>Raise <code>PBKDF2_ITERATIONS</code> in <code>auth.py</code> to 600,000.</li>
+      <li>Run on a framework with Gunicorn or Uvicorn instead of <code>http.server</code>.</li>
+      <li>Serve everything over HTTPS, and add <code>Secure</code> to the session cookie.</li>
+      <li>Rate-limit sign-in, sign-up, the newsletter endpoint and downloads.</li>
+      <li>Sell only PDFs you are licensed to sell, and keep them in private storage.</li>
+    </ul>
+    <ul class="check">
+      <li>Take online payments only through a provider's hosted checkout, confirmed by a verified webhook.</li>
+      <li>Set up automated database backups, and test a restore.</li>
+      <li>Add error tracking, uptime alerts and searchable logs.</li>
+      <li>Publish a privacy policy, terms and a returns policy, and follow the data-protection and consumer laws where you sell.</li>
+      <li>Write automated tests for checkout and permissions, run on every change.</li>
+      <li>Check the shop's name: &ldquo;H&amp;M&rdquo; is a well-known retail trademark, so get legal advice before trading under it.</li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- ============ GLOSSARY ============ -->
+<section class="band" id="glossary"><div class="wrap">
+  <h2>Glossary</h2>
+  <dl class="gl">
+    <div><dt>API</dt><dd>The set of URLs and rules a program exposes for other programs to use.</dd></div>
+    <div><dt>Endpoint / route</dt><dd>One method and path pair, such as <code>GET /api/books</code>, and the function that handles it.</dd></div>
+    <div><dt>Handler</dt><dd>The function that runs for a route.</dd></div>
+    <div><dt>Middleware</dt><dd>Code that runs around every request: logging, sign-in checks, error handling.</dd></div>
+    <div><dt>Header</dt><dd>Extra information on a request or response, such as content type or cookies.</dd></div>
+    <div><dt>Body</dt><dd>The data a request or response carries, often JSON.</dd></div>
+    <div><dt>Status code</dt><dd>A three-digit result: 2xx success, 4xx client error, 5xx server error.</dd></div>
+    <div><dt>JSON</dt><dd>A text format for data that almost every language can read and write.</dd></div>
+    <div><dt>REST</dt><dd>An API style built on resources (nouns) and HTTP methods (verbs).</dd></div>
+    <div><dt>CRUD</dt><dd>Create, read, update, delete: the four basic data operations.</dd></div>
+    <div><dt>Idempotent</dt><dd>Safe to repeat: doing it twice has the same effect as once.</dd></div>
+    <div><dt>Primary / foreign key</dt><dd>A row's own unique id / a column holding another row's id.</dd></div>
+    <div><dt>Slug</dt><dd>A short, readable id made from a title, used in URLs and file names, such as <code>introduction-to-algorithms</code>.</dd></div>
+    <div><dt>Index</dt><dd>A lookup structure that makes searching a column fast.</dd></div>
+    <div><dt>Transaction</dt><dd>A group of changes that are saved all together or not at all.</dd></div>
+    <div><dt>Migration</dt><dd>A versioned script that changes the database structure.</dd></div>
+    <div><dt>ORM</dt><dd>A library that maps database rows to objects in your code.</dd></div>
+    <div><dt>Hash / salt</dt><dd>A one-way scramble of a password / random data mixed in so equal passwords hash differently.</dd></div>
+    <div><dt>Session / cookie</dt><dd>The server's record that you're signed in / the small value your browser sends back to prove it.</dd></div>
+    <div><dt>JWT</dt><dd>A signed token carrying user details, checked without a database lookup.</dd></div>
+    <div><dt>CORS</dt><dd>Browser rules about which other sites may call your API from JavaScript.</dd></div>
+    <div><dt>XSS / CSRF</dt><dd>Injecting script into your pages / tricking a browser into sending a signed-in request.</dd></div>
+    <div><dt>IDOR</dt><dd>Reaching someone else's data by changing an id in the URL.</dd></div>
+    <div><dt>Rate limiting</dt><dd>Capping how many requests a user or IP can make in a period.</dd></div>
+    <div><dt>Environment variable</dt><dd>A setting supplied by the machine running the app, used for secrets and config.</dd></div>
+    <div><dt>Reverse proxy</dt><dd>A server in front of your app that handles HTTPS and forwards requests.</dd></div>
+    <div><dt>Load balancer</dt><dd>Spreads requests across several app servers.</dd></div>
+    <div><dt>CDN</dt><dd>A network of servers around the world that delivers static files from nearby.</dd></div>
+    <div><dt>Signed URL</dt><dd>A link to a private file that works for a few minutes only, because your server signed it after checking the buyer.</dd></div>
+    <div><dt>Cache</dt><dd>A saved copy of a result, kept so it isn't computed again.</dd></div>
+    <div><dt>Queue / worker</dt><dd>A list of jobs to do later / the process that does them.</dd></div>
+    <div><dt>Webhook</dt><dd>A request another service sends to your server when something happens, such as "payment succeeded".</dd></div>
+    <div><dt>Latency</dt><dd>How long one request takes.</dd></div>
+    <div><dt>Stateless</dt><dd>A server that keeps nothing in memory between requests, so any copy can answer any request.</dd></div>
+  </dl>
+</div></section>
+
+</main>
+
+<footer class="band"><div class="wrap">Written for the H&amp;M Collective bookstore project. File and function names refer to its <code>backend</code> folder.</div></footer>
+
+<script>
+{
+  const steps = [
+    { n: 0, title: "The browser sends a request",
+      text: "Clicking Place order makes the page's JavaScript send an HTTP request. It has a method (POST means create something), a path, headers such as the login cookie, and a JSON body: two print copies of one textbook, the PDF of another, a coupon and the shipping address.",
+      code: 'POST /api/orders HTTP/1.1\nHost: localhost:8000\nContent-Type: application/json\nCookie: hmc_session=Jx9c…\n\n{"items": [{"bookId": 1, "format": "print", "quantity": 2},\n           {"bookId": 2, "format": "pdf", "quantity": 1}],\n "coupon": "WELCOME10",\n "paymentMethod": "online",\n "shipping": {"fullName": "Sam Tester", "city": "Testville", …}}' },
+    { n: 1, title: "server.py reads it",
+      text: "backend/server.py is listening on port 8000. It splits up the URL, turns the JSON body into a Python dictionary, and turns the cookie into a user by looking the session up in the database. Broken input is rejected here with a 400.",
+      code: 'token = self._session_token()            # cookie → session token\nuser = auth.user_for_token(conn, token)  # token → user, or None\nbody = self._read_json()                 # JSON bytes → dict' },
+    { n: 2, title: "The router picks the function",
+      text: "router.py compares the method and path with every registered route. This one requires a signed-in user, so a guest gets 401 before any order code runs.",
+      code: '@route("POST", "/api/orders", auth="user")\ndef create_order(req):\n    ...' },
+    { n: 3, title: "The handler applies the rules",
+      text: "create_order asks pricing.py for the totals, checks the payment method (cash on delivery isn't allowed with a PDF) and, because there are print books, validates the address. Prices come from the database, never from the request, so nobody can buy a $100 textbook for $1 by editing their browser.",
+      code: 'quote = price_cart(req.conn, items, coupon)\n# print  2 × $99.99 = $199.98\n# PDF    1 × $35.99 =  $35.99\n# WELCOME10 −$23.60 (10% of $235.97)\n# shipping free: print books reach $100\n# total $212.37 → 21237 cents' },
+    { n: 4, title: "The database is changed safely",
+      text: "Print copies are reserved with one UPDATE that only succeeds if enough remain; the PDF has no stock to reserve. Then the order and its items are saved, each item with its format. All of it is one transaction: if anything fails, nothing is saved.",
+      code: 'UPDATE books SET stock = stock - 2\n WHERE id = 1 AND stock >= 2;   -- 0 rows changed = sold out\nINSERT INTO orders (user_id, status, total_cents, …)\n     VALUES (…, \'pending\', 21237, …);\nINSERT INTO order_items (order_id, book_id, format, title, price_cents, quantity, …)\n     VALUES (…, 1, \'print\', \'Introduction to Algorithms\', 9999, 2, …),\n            (…, 2, \'pdf\', \'Structure and Interpretation of…\', 3599, 1, …);\nCOMMIT;' },
+    { n: 0, ret: true, title: "A response goes back",
+      text: "The server replies with a status code (201 Created) and JSON. The browser's JavaScript reads it, empties the cart and opens the order page, where the PDF can already be downloaded while the print copies wait to ship. The whole trip takes a fraction of a second.",
+      code: 'HTTP/1.1 201 Created\nContent-Type: application/json\n\n{"order": {"id": 2, "status": "pending", "hasDigital": true,\n           "subtotalCents": 23597, "discountCents": 2360,\n           "shippingCents": 0, "totalCents": 21237, …}}' },
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const nodes = [...document.querySelectorAll('#stepper .n')];
+  const ret = $('ret');
+  const dots = $('dots');
+  dots.innerHTML = steps.map((s, i) => `<button type="button" aria-label="Step ${i + 1}: ${s.title}"></button>`).join('');
+  const dotBtns = [...dots.children];
+  let cur = 0;
+
+  function show(i) {
+    cur = Math.max(0, Math.min(steps.length - 1, i));
+    const s = steps[cur];
+    nodes.forEach((g) => g.classList.toggle('on', Number(g.dataset.n) === s.n));
+    ret.classList.toggle('on', Boolean(s.ret));
+    $('s-title').textContent = s.title;
+    $('s-text').textContent = s.text;
+    $('s-code').textContent = s.code;
+    dotBtns.forEach((b, k) => { if (k === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+    $('prev').disabled = cur === 0;
+    $('next').textContent = cur === steps.length - 1 ? 'Start again' : 'Next step';
+  }
+
+  $('next').addEventListener('click', () => show(cur === steps.length - 1 ? 0 : cur + 1));
+  $('prev').addEventListener('click', () => show(cur - 1));
+  dotBtns.forEach((b, k) => b.addEventListener('click', () => show(k)));
+  $('stepper').addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') show(cur + 1);
+    if (e.key === 'ArrowLeft') show(cur - 1);
+  });
+  show(0);
+
+  // Copy buttons on every labelled code block
+  document.querySelectorAll('.code').forEach((block) => {
+    const bar = block.querySelector('.bar');
+    const pre = block.querySelector('pre');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pre.innerText);
+        btn.textContent = 'Copied';
+      } catch {
+        btn.textContent = 'Select and copy';
+      }
+      setTimeout(() => { btn.textContent = 'Copy'; }, 1800);
+    });
+    bar.append(btn);
+  });
+}
+</script>
+</body>
+</html>

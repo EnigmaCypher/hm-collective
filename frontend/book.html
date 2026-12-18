@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Book — H&amp;M Collective</title>
+  <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="module" src="/js/pages/book.js"></script>
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container page">
+    <nav class="breadcrumbs" id="crumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a><span class="sep">/</span><a href="/shop.html">Books</a>
+    </nav>
+
+    <div id="book-view">
+      <div class="book-detail" aria-hidden="true">
+        <div class="detail-media"><div class="skeleton" style="aspect-ratio:2/3"></div></div>
+        <div>
+          <div class="skeleton skeleton-line" style="width:20%"></div>
+          <div class="skeleton" style="height:40px; width:80%; margin-top:16px"></div>
+          <div class="skeleton skeleton-line" style="width:40%; margin-top:16px"></div>
+          <div class="skeleton" style="height:110px; width:100%; margin-top:28px"></div>
+          <div class="skeleton skeleton-line" style="width:92%; margin-top:28px"></div>
+          <div class="skeleton skeleton-line" style="width:70%"></div>
+        </div>
+      </div>
+    </div>
+
+    <section class="section" id="related-section" hidden>
+      <div class="section-head">
+        <h2>More in <span id="related-subject"></span></h2>
+        <a class="link-arrow" id="related-link" href="/shop.html">See all</a>
+      </div>
+      <div class="book-grid row" id="related-grid"></div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

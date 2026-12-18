@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin dashboard — H&amp;M Collective</title>
+  <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="module" src="/js/pages/admin.js"></script>
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container page" id="admin-root">
+    <div class="admin-head">
+      <div class="page-head" style="margin:0">
+        <span class="eyebrow">Admin</span>
+        <h1>Dashboard</h1>
+        <p>Manage the catalogue and fulfil orders.</p>
+      </div>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" data-tab="books" class="active" aria-selected="true">Books</button>
+        <button type="button" role="tab" data-tab="orders" aria-selected="false">Orders</button>
+      </div>
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <section id="tab-books" role="tabpanel">
+      <div class="toolbar-row">
+        <div class="left">
+          <input class="input" type="search" id="book-search" placeholder="Search title, author or topic" aria-label="Search books">
+          <select class="select" id="book-subject" aria-label="Filter by subject"><option value="">All subjects</option></select>
+        </div>
+        <button class="btn btn-primary" type="button" id="new-book"></button>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>Book</th><th>Subject</th><th class="num">Print</th><th class="num">PDF</th><th class="num">Stock</th><th>Featured</th><th class="num">Actions</th></tr>
+          </thead>
+          <tbody id="book-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-orders" role="tabpanel" hidden>
+      <div class="toolbar-row">
+        <select class="select" id="order-filter" style="max-width:220px" aria-label="Filter orders by status">
+          <option value="">All orders</option>
+        </select>
+        <span class="muted" id="order-count"></span>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>Order</th><th>Customer</th><th>Date</th><th>Type</th><th class="num">Items</th><th class="num">Total</th><th>Status</th></tr>
+          </thead>
+          <tbody id="order-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add / edit book -->
+  <div class="modal-backdrop" id="book-modal" aria-hidden="true">
+    <form class="modal" id="book-form" role="dialog" aria-modal="true" aria-labelledby="book-modal-title" novalidate>
+      <div class="modal-head">
+        <h2 id="book-modal-title">Add book</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-error" id="book-error" role="alert"></div>
+        <div class="field">
+          <label for="b-title">Title</label>
+          <input class="input" id="b-title" name="title" required maxlength="200">
+        </div>
+        <div class="field">
+          <label for="b-subtitle">Subtitle <span class="muted">— optional</span></label>
+          <input class="input" id="b-subtitle" name="subtitle" maxlength="200">
+        </div>
+        <div class="field">
+          <label for="b-authors">Authors</label>
+          <input class="input" id="b-authors" name="authors" required maxlength="300" placeholder="First Author, Second Author">
+          <span class="hint">Separate several authors with commas.</span>
+        </div>
+        <div class="form-grid three">
+          <div class="field">
+            <label for="b-edition">Edition</label>
+            <input class="input" id="b-edition" name="edition" maxlength="60" placeholder="3rd edition">
+          </div>
+          <div class="field">
+            <label for="b-publisher">Publisher</label>
+            <input class="input" id="b-publisher" name="publisher" maxlength="120">
+          </div>
+          <div class="field">
+            <label for="b-year">Year</label>
+            <input class="input" id="b-year" name="year" type="number" min="1450" max="2100" step="1">
+          </div>
+        </div>
+        <div class="form-grid three">
+          <div class="field">
+            <label for="b-subject">Subject</label>
+            <input class="input" id="b-subject" name="subject" list="subject-options" required maxlength="40">
+            <datalist id="subject-options"></datalist>
+          </div>
+          <div class="field">
+            <label for="b-topic">Topic</label>
+            <input class="input" id="b-topic" name="topic" list="topic-options" maxlength="60" placeholder="Algorithms">
+            <datalist id="topic-options"></datalist>
+          </div>
+          <div class="field">
+            <label for="b-level">Level</label>
+            <select class="select" id="b-level" name="level"><option value="">—</option></select>
+          </div>
+        </div>
+        <div class="form-grid three">
+          <div class="field">
+            <label for="b-print">Print price ($)</label>
+            <input class="input" id="b-print" name="print" type="number" min="0" step="0.01" required>
+          </div>
+          <div class="field">
+            <label for="b-pdf">PDF price ($)</label>
+            <input class="input" id="b-pdf" name="pdf" type="number" min="0" step="0.01" placeholder="No PDF">
+          </div>
+          <div class="field">
+            <label for="b-stock">Print stock</label>
+            <input class="input" id="b-stock" name="stock" type="number" min="0" step="1" required>
+          </div>
+        </div>
+        <div class="field">
+          <span class="label">Recommended for</span>
+          <div class="check-row" id="b-programs"></div>
+        </div>
+        <div class="field">
+          <label for="b-cover">Cover image <span class="muted">— optional</span></label>
+          <input class="input" id="b-cover" name="cover" maxlength="500" placeholder="/images/covers/my-book.jpg">
+          <span class="hint">Leave blank and a cover is drawn automatically from the title, authors and subject.</span>
+        </div>
+        <div class="field">
+          <label for="b-description">Description</label>
+          <textarea class="textarea" id="b-description" name="description" maxlength="3000"></textarea>
+        </div>
+        <p class="file-note" id="b-file-note" hidden></p>
+        <label class="checkbox"><input type="checkbox" name="featured" id="b-featured"> Feature this book (shown first in lists and on the home page)</label>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" type="button" data-close>Cancel</button>
+        <button class="btn btn-primary" type="submit" id="book-save">Save book</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="site-footer"></div>
+</body>
+</html>

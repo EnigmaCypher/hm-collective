@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout — H&amp;M Collective</title>
+  <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="module" src="/js/pages/checkout.js"></script>
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container page">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/cart.html">Cart</a><span class="sep">/</span><span>Checkout</span>
+    </nav>
+    <div class="page-head">
+      <h1>Checkout</h1>
+      <p>Almost there — just a few details.</p>
+    </div>
+
+    <div id="checkout-view">
+      <form class="checkout-layout" id="checkout-form" novalidate hidden>
+        <div>
+          <section class="panel" id="shipping-panel">
+            <h2><span class="step">1</span> Shipping details</h2>
+            <fieldset id="shipping-fields" style="border:0; padding:0; margin:0; min-width:0">
+              <legend class="sr-only">Shipping address for your print books</legend>
+              <div class="form-grid">
+                <div class="field full">
+                  <label for="fullName">Full name</label>
+                  <input class="input" id="fullName" name="fullName" autocomplete="name" required maxlength="100">
+                </div>
+                <div class="field full">
+                  <label for="address">Street address</label>
+                  <input class="input" id="address" name="address" autocomplete="street-address" required minlength="5" maxlength="200" placeholder="House number and street">
+                </div>
+                <div class="field">
+                  <label for="city">City</label>
+                  <input class="input" id="city" name="city" autocomplete="address-level2" required maxlength="80">
+                </div>
+                <div class="field">
+                  <label for="postalCode">Postal code</label>
+                  <input class="input" id="postalCode" name="postalCode" autocomplete="postal-code" required minlength="3" maxlength="20">
+                </div>
+                <div class="field">
+                  <label for="country">Country</label>
+                  <input class="input" id="country" name="country" autocomplete="country-name" required maxlength="60">
+                </div>
+                <div class="field">
+                  <label for="phone">Phone</label>
+                  <input class="input" id="phone" name="phone" type="tel" autocomplete="tel" required minlength="6" maxlength="30">
+                </div>
+              </div>
+            </fieldset>
+          </section>
+
+          <section class="panel" id="digital-panel" hidden>
+            <h2><span class="step" id="digital-step">1</span> Digital delivery</h2>
+            <div class="digital-note">
+              <span id="digital-icon"></span>
+              <div>
+                <strong>Your PDFs go straight to your library</strong>
+                <span id="digital-text">As soon as you place the order you can download them from My library, on any device you sign in on.</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h2><span class="step" id="payment-step">2</span> Payment</h2>
+            <div class="pay-options">
+              <label class="pay-option">
+                <input type="radio" name="paymentMethod" value="online">
+                <div>
+                  <strong>Online payment (demo)</strong>
+                  <span>This store runs in demo mode: no card details are asked for and nothing is charged.</span>
+                </div>
+              </label>
+              <label class="pay-option" id="cod-option">
+                <input type="radio" name="paymentMethod" value="cod">
+                <div>
+                  <strong>Cash on delivery</strong>
+                  <span id="cod-text">Pay in cash when your books arrive.</span>
+                </div>
+              </label>
+            </div>
+          </section>
+        </div>
+
+        <aside class="summary">
+          <h2>Your order</h2>
+          <div class="mini-lines" id="mini-lines"></div>
+          <div id="totals"></div>
+          <div class="form-error" id="checkout-error" role="alert"></div>
+          <button class="btn btn-primary btn-lg btn-block" type="submit" id="place-order">Place order</button>
+          <div class="secure-note"><span id="lock-icon"></span> Your information is kept private</div>
+        </aside>
+      </form>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>
