@@ -9,7 +9,6 @@ initLayout();
 
 const view = document.getElementById('cart-view');
 const subtitle = document.getElementById('cart-subtitle');
-let couponMessage = null; // { ok: boolean, text: string }
 
 function renderEmpty() {
   subtitle.textContent = 'Your cart is empty.';
@@ -63,16 +62,10 @@ function render(quote) {
         <h2>Order summary</h2>
         ${shippingProgressHTML(quote)}
         ${totalsHTML(quote)}
-        <form class="coupon-form" id="coupon-form">
-          <label class="sr-only" for="coupon">Coupon code</label>
-          <input class="input" id="coupon" name="coupon" placeholder="Coupon code" value="${esc(quote.coupon || '')}" autocomplete="off">
-          <button class="btn btn-secondary" type="submit">${quote.coupon ? 'Remove' : 'Apply'}</button>
-        </form>
-        <div class="coupon-msg ${couponMessage ? (couponMessage.ok ? 'ok' : 'err') : ''}">${esc(couponMessage?.text || 'WELCOME10 takes 10% off. SEMESTER20 takes 20% off orders over PKR 3,000.')}</div>
         <a class="btn btn-primary btn-lg btn-block ${blocked ? 'disabled' : ''}" href="/checkout.html" id="checkout-btn" ${blocked ? 'aria-disabled="true"' : ''}>
           Checkout ${icons.arrow}
         </a>
-        ${blocked ? '<p class="coupon-msg err" style="margin-top:10px">Please fix the items marked above to continue.</p>' : ''}
+        ${blocked ? '<p class="cart-note err" style="margin-top:10px">Please fix the items marked above to continue.</p>' : ''}
         <div class="secure-note">${icons.lock} Secure checkout</div>
         <a class="btn btn-ghost btn-block" href="/shop.html" style="margin-top:8px">Continue shopping</a>
       </aside>
@@ -83,7 +76,7 @@ async function refresh() {
   const items = cart.items();
   if (!items.length) return renderEmpty();
   try {
-    const quote = await api('/cart/quote', { method: 'POST', body: { items, coupon: cart.coupon } });
+    const quote = await api('/cart/quote', { method: 'POST', body: { items } });
 
     // Drop books (or PDF editions) that are no longer sold.
     const gone = quote.problems.filter((p) => p.removable);
@@ -91,10 +84,6 @@ async function refresh() {
       gone.forEach((p) => cart.remove(p.bookId, p.format));
       toast('Some items were removed because they are no longer available.', { type: 'error' });
       return; // removing items fires cart:change, which refreshes again
-    }
-    if (quote.couponError) {
-      couponMessage = { ok: false, text: quote.couponError };
-      cart.coupon = '';
     }
     render(quote);
   } catch (err) {
@@ -128,33 +117,6 @@ view.addEventListener('change', (e) => {
   const value = Math.floor(Number(e.target.value));
   cart.set(Number(line.dataset.id), line.dataset.format,
     Number.isFinite(value) && value > 0 ? Math.min(value, Number(e.target.max)) : 1);
-});
-
-view.addEventListener('submit', async (e) => {
-  if (e.target.id !== 'coupon-form') return;
-  e.preventDefault();
-  const button = e.target.querySelector('button');
-  if (cart.coupon) {
-    cart.coupon = '';
-    couponMessage = { ok: true, text: 'Coupon removed.' };
-    return refresh();
-  }
-  const code = e.target.elements.namedItem('coupon').value.trim().toUpperCase();
-  if (!code) return;
-  setLoading(button, true);
-  try {
-    const quote = await api('/cart/quote', { method: 'POST', body: { items: cart.items(), coupon: code } });
-    if (quote.couponError) {
-      couponMessage = { ok: false, text: quote.couponError };
-    } else {
-      cart.coupon = code;
-      couponMessage = { ok: true, text: `${code} applied — you save ${money(quote.discountCents)}.` };
-    }
-    render(quote.couponError ? { ...quote, coupon: null } : quote);
-  } catch (err) {
-    toast(err.message, { type: 'error' });
-    setLoading(button, false);
-  }
 });
 
 window.addEventListener('cart:change', refresh);

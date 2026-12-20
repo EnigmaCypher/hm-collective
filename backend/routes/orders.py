@@ -25,10 +25,8 @@ def order_out(row, items=None) -> dict:
         "id": row["id"],
         "status": row["status"],
         "subtotalCents": row["subtotal_cents"],
-        "discountCents": row["discount_cents"],
         "shippingCents": row["shipping_cents"],
         "totalCents": row["total_cents"],
-        "coupon": row["coupon"],
         "paymentMethod": config.PAYMENT_METHODS.get(row["payment_method"], row["payment_method"]),
         "hasPrint": bool(row["has_print"]),
         "hasDigital": bool(row["has_digital"]),
@@ -61,17 +59,15 @@ def load_order(conn, order_id: int):
 def quote(req):
     raw = req.body.get("items")
     items = parse_items(raw) if raw else {}
-    return price_cart(req.conn, items, str(req.body.get("coupon") or ""))
+    return price_cart(req.conn, items)
 
 
 @route("POST", "/api/orders", auth="user")
 def create_order(req):
     items = parse_items(req.body.get("items"))
-    quote = price_cart(req.conn, items, str(req.body.get("coupon") or ""))
+    quote = price_cart(req.conn, items)
     if quote["problems"]:
         raise ApiError(409, "Some items in your cart changed. Please review your cart and try again.")
-    if quote["couponError"]:
-        raise ApiError(400, quote["couponError"])
     has_print, has_digital = quote["hasPrint"], quote["hasDigital"]
 
     payment = str(req.body.get("paymentMethod") or ("online" if has_digital else "cod"))
@@ -109,14 +105,14 @@ def create_order(req):
     status = "pending" if has_print else "delivered"
     cur = req.conn.execute(
         """
-        INSERT INTO orders (user_id, status, subtotal_cents, discount_cents, shipping_cents, total_cents,
-                            coupon, payment_method, has_print, has_digital, ship_name, ship_phone,
+        INSERT INTO orders (user_id, status, subtotal_cents, shipping_cents, total_cents,
+                            payment_method, has_print, has_digital, ship_name, ship_phone,
                             ship_address, ship_city, ship_postal, ship_country)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
-            req.user["id"], status, quote["subtotalCents"], quote["discountCents"], quote["shippingCents"],
-            quote["totalCents"], quote["coupon"], payment, int(has_print), int(has_digital),
+            req.user["id"], status, quote["subtotalCents"], quote["shippingCents"],
+            quote["totalCents"], payment, int(has_print), int(has_digital),
             ship["name"], ship["phone"], ship["address"], ship["city"], ship["postal"], ship["country"],
         ),
     )

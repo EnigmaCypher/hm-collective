@@ -89,7 +89,7 @@ async function init() {
   }
 
   try {
-    const quote = await api('/cart/quote', { method: 'POST', body: { items, coupon: cart.coupon } });
+    const quote = await api('/cart/quote', { method: 'POST', body: { items } });
     if (quote.problems.length) {
       location.replace('/cart.html');
       return;
@@ -119,7 +119,7 @@ form.addEventListener('submit', async (e) => {
   }
 
   const data = Object.fromEntries(new FormData(form));
-  const body = { items: cart.items(), coupon: cart.coupon, paymentMethod: data.paymentMethod };
+  const body = { items: cart.items(), paymentMethod: data.paymentMethod };
   if (current?.hasPrint) {
     body.shipping = Object.fromEntries(
       ['fullName', 'address', 'city', 'postalCode', 'country', 'phone'].map((k) => [k, String(data[k] || '').trim()]),

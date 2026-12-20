@@ -27,12 +27,6 @@ MAX_BODY_BYTES = 1_000_000  # 1 MB
 # (400 PKR = 40000) so there are no floating-point errors.
 FREE_SHIPPING_THRESHOLD_CENTS = 200_000  # free shipping when print books total 2,000 PKR or more
 FLAT_SHIPPING_CENTS = 15_000             # otherwise 150 PKR (PDF-only orders never pay shipping)
-COUPONS = {
-    # code: (percent off, minimum subtotal in cents)
-    "WELCOME10": (10, 0),
-    "SEMESTER20": (20, 300_000),
-}
-
 # Catalogue
 SUBJECTS = (
     "Computer Science",

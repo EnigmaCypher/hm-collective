@@ -33,19 +33,6 @@ def parse_items(raw) -> dict:
     return items
 
 
-def coupon_discount(code: str, subtotal_cents: int):
-    """Return (discount_cents, error_message). Empty code gives (0, None)."""
-    if not code:
-        return 0, None
-    coupon = config.COUPONS.get(code.upper())
-    if not coupon:
-        return 0, "That coupon code isn't valid."
-    percent, minimum = coupon
-    if subtotal_cents < minimum:
-        return 0, f"{code.upper()} needs a subtotal of at least PKR {minimum / 100:,.0f}."
-    return round(subtotal_cents * percent / 100), None
-
-
 def shipping_for(print_subtotal: int) -> int:
     """Shipping applies to print books only, and is free once they reach the threshold."""
     if print_subtotal <= 0 or print_subtotal >= config.FREE_SHIPPING_THRESHOLD_CENTS:
@@ -53,7 +40,7 @@ def shipping_for(print_subtotal: int) -> int:
     return config.FLAT_SHIPPING_CENTS
 
 
-def price_cart(conn, items: dict, coupon: str = "") -> dict:
+def price_cart(conn, items: dict) -> dict:
     """Price a cart. Returns lines, totals and any problems (missing books, stock, no PDF edition)."""
     ids = sorted({book_id for book_id, _ in items})
     rows = []
@@ -105,20 +92,15 @@ def price_cart(conn, items: dict, coupon: str = "") -> dict:
             "lineTotalCents": line_total,
         })
 
-    coupon = (coupon or "").strip().upper()
-    discount, coupon_error = coupon_discount(coupon, subtotal)
     has_print = any(l["format"] == "print" for l in lines)
     shipping = shipping_for(print_subtotal) if has_print else 0
     return {
         "lines": lines,
         "problems": problems,
-        "coupon": coupon if coupon and not coupon_error else None,
-        "couponError": coupon_error,
         "subtotalCents": subtotal,
         "printSubtotalCents": print_subtotal,
-        "discountCents": discount,
         "shippingCents": shipping,
-        "totalCents": subtotal - discount + shipping,
+        "totalCents": subtotal + shipping,
         "hasPrint": has_print,
         "hasDigital": any(l["format"] == "pdf" for l in lines),
         "freeShippingThresholdCents": config.FREE_SHIPPING_THRESHOLD_CENTS,

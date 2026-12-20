@@ -94,7 +94,7 @@ document.getElementById('newsletter-form').addEventListener('submit', async (e) 
   try {
     const email = form.elements.namedItem('email').value;
     const { message } = await api('/newsletter', { method: 'POST', body: { email } });
-    note.textContent = `${message} Use code WELCOME10 at checkout.`;
+    note.textContent = message;
     form.reset();
   } catch (err) {
     note.textContent = err.message;

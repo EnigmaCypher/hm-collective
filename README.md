@@ -32,12 +32,7 @@ After signing in, open **Admin dashboard** from the account menu (or go to `/adm
 Change the password before putting this anywhere public: set the `ADMIN_EMAIL` /
 `ADMIN_PASSWORD` environment variables before the first run (or delete `data/collective.db` to recreate it).
 
-### Coupon codes
-
-| Code         | Discount | Minimum subtotal |
-|--------------|----------|------------------|
-| `WELCOME10`  | 10% off  | none             |
-| `SEMESTER20` | 20% off  | PKR 3,000        |
+### Shipping
 
 Shipping only applies to print books: free when the print books total PKR 2,000 or more, otherwise PKR 150.
 PDF-only orders never pay shipping. Change these in `backend/config.py`.
@@ -90,7 +85,7 @@ add a method to `PAYMENT_METHODS` in `backend/config.py` and confirm payment in 
   degree / subject / format / price filters and sorting; filters live in the URL so links can be shared
 - Book pages with a print/PDF format picker, stock status, details table and related books;
   shows *"You own the PDF edition"* with a download button when you've already bought it
-- Cart with format badges, quantity controls, coupons, a free-shipping bar for print, and a one-click
+- Cart with format badges, quantity controls, a free-shipping bar for print, and a one-click
   *Get the PDF instead* when a print copy sells out
 - Checkout that only asks for an address when there are print books
 - Order history, order pages with a delivery timeline for print, and **My library** for PDFs
@@ -119,10 +114,10 @@ ecommerce-website/
 │   ├── router.py          ← tiny URL router (@route decorator) + FileResponse
 │   ├── db.py              ← SQLite schema + first-run seeding
 │   ├── auth.py            ← password hashing + sessions
-│   ├── pricing.py         ← cart totals, coupons, shipping
+│   ├── pricing.py         ← cart totals and shipping
 │   ├── ebooks.py          ← finds licensed PDFs, or builds the sample PDF
 │   ├── validation.py      ← request field validation
-│   ├── config.py          ← store name, subjects, degrees, coupons, shipping, admin account
+│   ├── config.py          ← store name, subjects, degrees, shipping, admin account
 │   ├── seed_data.py       ← the 123-book catalogue
 │   └── routes/            ← API endpoints
 │       ├── books.py       ← catalogue, search, subjects, degree programmes
@@ -154,12 +149,12 @@ ecommerce-website/
 | GET    | `/api/books/:id`                | anyone   | One book + related books |
 | GET    | `/api/subjects`                 | anyone   | Subjects with book counts |
 | GET    | `/api/programs`                 | anyone   | Degree programmes with book counts |
-| POST   | `/api/cart/quote`               | anyone   | Price a cart: `{items:[{bookId, format, quantity}], coupon}` |
+| POST   | `/api/cart/quote`               | anyone   | Price a cart: `{items:[{bookId, format, quantity}]}` |
 | POST   | `/api/auth/register`            | anyone   | `{name, email, password}` |
 | POST   | `/api/auth/login`               | anyone   | `{email, password}` |
 | POST   | `/api/auth/logout`              | anyone   | End the session |
 | GET    | `/api/auth/me`                  | anyone   | The signed-in user, or `null` |
-| POST   | `/api/orders`                   | customer | Place an order: `{items, coupon, paymentMethod, shipping}` (shipping only for print) |
+| POST   | `/api/orders`                   | customer | Place an order: `{items, paymentMethod, shipping}` (shipping only for print) |
 | GET    | `/api/orders`                   | customer | My orders, with their items |
 | GET    | `/api/orders/:id`               | customer | One of my orders |
 | GET    | `/api/library`                  | customer | PDFs I've bought |

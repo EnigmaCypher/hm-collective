@@ -621,7 +621,7 @@ stored = f"pbkdf2_sha256${PBKDF2_ITERATIONS}${salt.hex()}${digest.hex()}"</code>
         <thead><tr><th>Layer</th><th>Its only job</th><th>In the store</th></tr></thead>
         <tbody>
           <tr><td>Routes (controllers)</td><td>Read the request, call the right logic, shape the response</td><td><code>routes/*.py</code></td></tr>
-          <tr><td>Services (business logic)</td><td>The rules: pricing, coupons, stock, formats, who may do what</td><td><code>pricing.py</code>, <code>validation.py</code>, <code>auth.py</code>, <code>ebooks.py</code></td></tr>
+          <tr><td>Services (business logic)</td><td>The rules: pricing, stock, formats, who may do what</td><td><code>pricing.py</code>, <code>validation.py</code>, <code>auth.py</code>, <code>ebooks.py</code></td></tr>
           <tr><td>Data access</td><td>SQL and connections</td><td><code>db.py</code>, plus queries inside routes</td></tr>
         </tbody>
       </table>
@@ -725,22 +725,15 @@ def download(req, id):
     <div>
       <h3>Three kinds of test</h3>
       <ul>
-        <li><strong>Unit tests</strong> check one function on its own, such as <code>coupon_discount()</code>. They are fast, so write lots of them.</li>
-        <li><strong>Integration tests</strong> call real endpoints against a throwaway test database. The store was checked with 74 of these before it was handed over, from search and coupons to downloads and permission checks.</li>
+        <li><strong>Unit tests</strong> check one function on its own, such as <code>shipping_for()</code>. They are fast, so write lots of them.</li>
+        <li><strong>Integration tests</strong> call real endpoints against a throwaway test database. The store was checked with 74 of these before it was handed over, from search and pricing to downloads and permission checks.</li>
         <li><strong>End-to-end tests</strong> drive a real browser through a whole flow, such as sign up, add to cart, check out (using Playwright or Cypress). They are slower, so keep a handful for the paths that matter most.</li>
       </ul>
-      <div class="code"><div class="bar"><span>tests/test_pricing.py · run with pytest</span></div><pre><code>from backend.pricing import coupon_discount, parse_items, shipping_for
+      <div class="code"><div class="bar"><span>tests/test_pricing.py · run with pytest</span></div><pre><code>from backend.pricing import parse_items, shipping_for
 
-def test_welcome10_takes_ten_percent():
-    assert coupon_discount("WELCOME10", 10_000) == (1_000, None)
-
-def test_semester20_needs_a_minimum_subtotal():
-    discount, error = coupon_discount("SEMESTER20", 5_000)
-    assert discount == 0 and error
-
-def test_free_shipping_once_print_books_reach_100_dollars():
-    assert shipping_for(10_000) == 0
-    assert shipping_for(9_999) == 800
+def test_free_shipping_once_print_books_reach_2000_rupees():
+    assert shipping_for(200_000) == 0
+    assert shipping_for(199_999) == 15_000
 
 def test_pdf_only_orders_never_pay_shipping():
     assert shipping_for(0) == 0
@@ -762,7 +755,7 @@ def test_a_pdf_is_always_one_licence():
     <aside>
       <div class="box try">
         <h4>Try it</h4>
-        <p>Install pytest (<code>python -m pip install pytest</code>), save the test file on the left as <code>tests/test_pricing.py</code> inside the project, and run <code>python -m pytest</code> from the project folder. Then add a test for an unknown coupon code.</p>
+        <p>Install pytest (<code>python -m pip install pytest</code>), save the test file on the left as <code>tests/test_pricing.py</code> inside the project, and run <code>python -m pytest</code> from the project folder. Then add a test for a cart that holds only PDF editions.</p>
       </div>
       <div class="box">
         <h4>What to test first</h4>
@@ -1027,8 +1020,8 @@ CMD ["python", "server.py"]</code></pre></div>
 {
   const steps = [
     { n: 0, title: "The browser sends a request",
-      text: "Clicking Place order makes the page's JavaScript send an HTTP request. It has a method (POST means create something), a path, headers such as the login cookie, and a JSON body: two print copies of one textbook, the PDF of another, a coupon and the shipping address.",
-      code: 'POST /api/orders HTTP/1.1\nHost: localhost:8000\nContent-Type: application/json\nCookie: hmc_session=Jx9c…\n\n{"items": [{"bookId": 1, "format": "print", "quantity": 2},\n           {"bookId": 2, "format": "pdf", "quantity": 1}],\n "coupon": "WELCOME10",\n "paymentMethod": "online",\n "shipping": {"fullName": "Sam Tester", "city": "Testville", …}}' },
+      text: "Clicking Place order makes the page's JavaScript send an HTTP request. It has a method (POST means create something), a path, headers such as the login cookie, and a JSON body: two print copies of one textbook, the PDF of another, and the shipping address.",
+      code: 'POST /api/orders HTTP/1.1\nHost: localhost:8000\nContent-Type: application/json\nCookie: hmc_session=Jx9c…\n\n{"items": [{"bookId": 1, "format": "print", "quantity": 2},\n           {"bookId": 2, "format": "pdf", "quantity": 1}],\n "paymentMethod": "online",\n "shipping": {"fullName": "Sam Tester", "city": "Testville", …}}' },
     { n: 1, title: "server.py reads it",
       text: "backend/server.py is listening on port 8000. It splits up the URL, turns the JSON body into a Python dictionary, and turns the cookie into a user by looking the session up in the database. Broken input is rejected here with a 400.",
       code: 'token = self._session_token()            # cookie → session token\nuser = auth.user_for_token(conn, token)  # token → user, or None\nbody = self._read_json()                 # JSON bytes → dict' },
@@ -1037,13 +1030,13 @@ CMD ["python", "server.py"]</code></pre></div>
       code: '@route("POST", "/api/orders", auth="user")\ndef create_order(req):\n    ...' },
     { n: 3, title: "The handler applies the rules",
       text: "create_order asks pricing.py for the totals, checks the payment method (cash on delivery isn't allowed with a PDF) and, because there are print books, validates the address. Prices come from the database, never from the request, so nobody can buy a $100 textbook for $1 by editing their browser.",
-      code: 'quote = price_cart(req.conn, items, coupon)\n# print  2 × $99.99 = $199.98\n# PDF    1 × $35.99 =  $35.99\n# WELCOME10 −$23.60 (10% of $235.97)\n# shipping free: print books reach $100\n# total $212.37 → 21237 cents' },
+      code: 'quote = price_cart(req.conn, items)\n# print  2 × PKR 500 = PKR 1,000\n# PDF    1 × PKR 150 =   PKR 150\n# shipping PKR 150: print books are under PKR 2,000\n# total PKR 1,300 → 130000 paisa' },
     { n: 4, title: "The database is changed safely",
       text: "Print copies are reserved with one UPDATE that only succeeds if enough remain; the PDF has no stock to reserve. Then the order and its items are saved, each item with its format. All of it is one transaction: if anything fails, nothing is saved.",
       code: 'UPDATE books SET stock = stock - 2\n WHERE id = 1 AND stock >= 2;   -- 0 rows changed = sold out\nINSERT INTO orders (user_id, status, total_cents, …)\n     VALUES (…, \'pending\', 21237, …);\nINSERT INTO order_items (order_id, book_id, format, title, price_cents, quantity, …)\n     VALUES (…, 1, \'print\', \'Introduction to Algorithms\', 9999, 2, …),\n            (…, 2, \'pdf\', \'Structure and Interpretation of…\', 3599, 1, …);\nCOMMIT;' },
     { n: 0, ret: true, title: "A response goes back",
       text: "The server replies with a status code (201 Created) and JSON. The browser's JavaScript reads it, empties the cart and opens the order page, where the PDF can already be downloaded while the print copies wait to ship. The whole trip takes a fraction of a second.",
-      code: 'HTTP/1.1 201 Created\nContent-Type: application/json\n\n{"order": {"id": 2, "status": "pending", "hasDigital": true,\n           "subtotalCents": 23597, "discountCents": 2360,\n           "shippingCents": 0, "totalCents": 21237, …}}' },
+      code: 'HTTP/1.1 201 Created\nContent-Type: application/json\n\n{"order": {"id": 2, "status": "pending", "hasDigital": true,\n           "subtotalCents": 115000,\n           "shippingCents": 15000, "totalCents": 130000, …}}' },
   ];
 
   const $ = (id) => document.getElementById(id);

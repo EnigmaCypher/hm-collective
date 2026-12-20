@@ -511,17 +511,12 @@ ul { margin: 0; padding: 0; list-style: none; }
 .summary { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 26px; position: sticky; top: calc(var(--header-h) + 64px); }
 .summary h2 { font-size: 21px; margin-bottom: 18px; }
 .summary-row { display: flex; justify-content: space-between; padding: 7px 0; color: var(--ink-2); font-size: 14.5px; }
-.summary-row.discount { color: var(--success); }
 .summary-row.total { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 16px; color: var(--ink); font-size: 18px; font-weight: 700; }
 .ship-progress { margin: 4px 0 18px; padding: 14px; background: var(--surface-2); border-radius: 12px; font-size: 13.5px; color: var(--ink-2); }
 .ship-progress .bar { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; margin-top: 10px; }
 .ship-progress .bar span { display: block; height: 100%; background: var(--brand); border-radius: 999px; transition: width 0.4s var(--ease); }
-.coupon-form { display: flex; gap: 8px; margin: 16px 0 6px; }
-.coupon-form .input { height: 42px; text-transform: uppercase; }
-.coupon-form .input::placeholder { text-transform: none; }
-.coupon-msg { font-size: 13px; min-height: 18px; }
-.coupon-msg.ok { color: var(--success); }
-.coupon-msg.err { color: var(--danger); }
+.cart-note { font-size: 13px; min-height: 18px; }
+.cart-note.err { color: var(--danger); }
 .summary .btn-block { margin-top: 18px; }
 .secure-note { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--muted); font-size: 12.5px; margin-top: 12px; }
 .secure-note svg { width: 14px; height: 14px; }

@@ -1,5 +1,5 @@
 // Order-summary rows shared by the cart, checkout and order pages.
-import { money, esc } from './ui.js';
+import { money } from './ui.js';
 
 export function totalsHTML(quote) {
   const shipping = quote.hasPrint === false
@@ -7,7 +7,6 @@ export function totalsHTML(quote) {
     : quote.shippingCents ? money(quote.shippingCents) : 'Free';
   return `
     <div class="summary-row"><span>Subtotal</span><span>${money(quote.subtotalCents)}</span></div>
-    ${quote.discountCents ? `<div class="summary-row discount"><span>Discount (${esc(quote.coupon)})</span><span>−${money(quote.discountCents)}</span></div>` : ''}
     <div class="summary-row"><span>Shipping</span><span>${shipping}</span></div>
     <div class="summary-row total"><span>Total</span><span>${money(quote.totalCents)}</span></div>`;
 }

@@ -3,7 +3,6 @@
 // Prices are never stored here: the server prices the cart from the database.
 
 const CART_KEY = 'hmc:cart';
-const COUPON_KEY = 'hmc:coupon';
 export const MAX_QTY = 99;
 const FORMATS = ['print', 'pdf'];
 
@@ -62,17 +61,8 @@ export const cart = {
 
   clear() {
     write([]);
-    this.coupon = '';
   },
 
-  get coupon() {
-    return localStorage.getItem(COUPON_KEY) || '';
-  },
-
-  set coupon(code) {
-    if (code) localStorage.setItem(COUPON_KEY, code.toUpperCase());
-    else localStorage.removeItem(COUPON_KEY);
-  },
 };
 
 // Keep the cart badge in sync when the cart changes in another tab.
