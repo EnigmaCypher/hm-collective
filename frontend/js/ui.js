@@ -45,8 +45,9 @@ export const icons = {
 };
 
 /* ---------- Formatting ---------- */
-const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
-export const money = (cents) => currency.format((cents || 0) / 100);
+// Prices are Pakistani rupees, stored as 1/100 of a rupee (40000 = PKR 400).
+const rupees = new Intl.NumberFormat('en-PK', { maximumFractionDigits: 2 });
+export const money = (cents) => `PKR ${rupees.format((cents || 0) / 100)}`;
 
 export function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, (c) => (
@@ -351,11 +352,7 @@ function renderHeader() {
       <span id="mobile-account">${mobileAccountLinks(user)}</span>
     </div>`;
 
-  const announce = document.createElement('div');
-  announce.className = 'announce';
-  announce.innerHTML = '<span class="ann">Free shipping on print orders over <strong>$100</strong></span><span class="sep">·</span><span class="ann">PDF editions download instantly</span><span class="sep">·</span><span class="ann">Code <strong>WELCOME10</strong> for 10% off</span>';
-
-  document.getElementById('site-header').replaceWith(announce, header);
+  document.getElementById('site-header').replaceWith(header);
 
   header.querySelector('#menu-toggle').addEventListener('click', (e) => {
     const nav = header.querySelector('#mobile-nav');

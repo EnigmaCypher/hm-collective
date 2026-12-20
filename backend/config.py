@@ -23,13 +23,14 @@ SESSION_DAYS = 7
 # Requests
 MAX_BODY_BYTES = 1_000_000  # 1 MB
 
-# Pricing (all money is stored in cents to avoid floating-point errors)
-FREE_SHIPPING_THRESHOLD_CENTS = 10_000  # free shipping when print books total $100+
-FLAT_SHIPPING_CENTS = 800               # otherwise $8 (PDF-only orders never pay shipping)
+# Pricing. Currency is Pakistani rupees (PKR). All money is stored in 1/100 of a rupee
+# (400 PKR = 40000) so there are no floating-point errors.
+FREE_SHIPPING_THRESHOLD_CENTS = 200_000  # free shipping when print books total 2,000 PKR or more
+FLAT_SHIPPING_CENTS = 15_000             # otherwise 150 PKR (PDF-only orders never pay shipping)
 COUPONS = {
     # code: (percent off, minimum subtotal in cents)
     "WELCOME10": (10, 0),
-    "SEMESTER20": (20, 15_000),
+    "SEMESTER20": (20, 300_000),
 }
 
 # Catalogue

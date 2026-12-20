@@ -129,7 +129,7 @@ function render(b) {
       ? `<li>${icons.download}<span><strong>Download straight away</strong> from your library after paying</span></li>
          <li>${icons.file}<span><strong>DRM-free PDF</strong>, licensed to you and stamped with your name</span></li>
          <li>${icons.shield}<span><strong>Re-download any time</strong> from any device you sign in on</span></li>`
-      : `<li>${icons.truck}<span><strong>Free shipping</strong> on print orders over $100</span></li>
+      : `<li>${icons.truck}<span><strong>Free shipping</strong> on print orders over PKR 2,000</span></li>
          <li>${icons.returns}<span><strong>30-day returns</strong> on print copies in their original condition</span></li>
          <li>${icons.box}<span><strong>Carefully packed</strong> so corners arrive sharp</span></li>`;
   };

@@ -42,7 +42,7 @@ def coupon_discount(code: str, subtotal_cents: int):
         return 0, "That coupon code isn't valid."
     percent, minimum = coupon
     if subtotal_cents < minimum:
-        return 0, f"{code.upper()} needs a subtotal of at least ${minimum / 100:.2f}."
+        return 0, f"{code.upper()} needs a subtotal of at least PKR {minimum / 100:,.0f}."
     return round(subtotal_cents * percent / 100), None
 
 

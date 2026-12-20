@@ -131,8 +131,8 @@ function syncControls(f) {
   if (f.program) chips.push(['program', PROGRAM_BY_KEY[f.program].name]);
   if (f.subject) chips.push(['subject', f.subject]);
   if (f.format) chips.push(['format', FORMATS.find((x) => x.key === f.format)?.label || f.format]);
-  if (f.min) chips.push(['min', `From $${f.min}`]);
-  if (f.max) chips.push(['max', `Up to $${f.max}`]);
+  if (f.min) chips.push(['min', `From PKR ${f.min}`]);
+  if (f.max) chips.push(['max', `Up to PKR ${f.max}`]);
   els.chips.innerHTML = chips
     .map(([key, label]) => `<span class="chip">${esc(label)}<button type="button" data-clear="${key}" aria-label="Remove filter ${esc(label)}">${icons.close}</button></span>`)
     .join('');

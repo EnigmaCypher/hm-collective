@@ -6,7 +6,7 @@ import {
 initLayout();
 
 const perks = [
-  { icon: icons.truck, title: 'Free shipping on print', text: 'Print orders over $100 ship free. Tracked delivery to your door.' },
+  { icon: icons.truck, title: 'Free shipping on print', text: 'Print orders over PKR 2,000 ship free. Tracked delivery to your door.' },
   { icon: icons.download, title: 'Instant PDF editions', text: 'Pay once and download from your library whenever you need it.' },
   { icon: icons.cap, title: 'Chosen with care', text: 'Clear, trusted books on physics, maths, computer science and more.' },
 ];
@@ -14,7 +14,7 @@ const perks = [
 const point = (id, icon, text) => {
   document.getElementById(id).innerHTML = `${icon}${esc(text)}`;
 };
-point('hp-truck', icons.truck, 'Free shipping over $100');
+point('hp-truck', icons.truck, 'Free shipping over PKR 2,000');
 point('hp-file', icons.file, 'PDF editions');
 point('hp-cap', icons.cap, 'Carefully chosen');
 document.getElementById('arrow-nf').outerHTML = icons.arrow;

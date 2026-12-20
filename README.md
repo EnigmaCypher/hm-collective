@@ -37,9 +37,9 @@ Change the password before putting this anywhere public: set the `ADMIN_EMAIL` /
 | Code         | Discount | Minimum subtotal |
 |--------------|----------|------------------|
 | `WELCOME10`  | 10% off  | none             |
-| `SEMESTER20` | 20% off  | $150             |
+| `SEMESTER20` | 20% off  | PKR 3,000        |
 
-Shipping only applies to print books: free when the print books total $100 or more, otherwise $8.
+Shipping only applies to print books: free when the print books total PKR 2,000 or more, otherwise PKR 150.
 PDF-only orders never pay shipping. Change these in `backend/config.py`.
 
 ## The catalogue
@@ -173,7 +173,7 @@ ecommerce-website/
 | GET    | `/api/admin/orders`             | admin    | All orders |
 | PATCH  | `/api/admin/orders/:id`         | admin    | `{status}`: pending, processing, shipped, delivered, cancelled |
 
-Money is always sent as whole **cents** (e.g. `9999` = $99.99). `pdfCents: null` means no PDF edition.
+Money is always sent as whole hundredths of a rupee (e.g. `40000` = PKR 400). `pdfCents: null` means no PDF edition.
 
 ## Common tasks
 

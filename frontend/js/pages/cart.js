@@ -68,7 +68,7 @@ function render(quote) {
           <input class="input" id="coupon" name="coupon" placeholder="Coupon code" value="${esc(quote.coupon || '')}" autocomplete="off">
           <button class="btn btn-secondary" type="submit">${quote.coupon ? 'Remove' : 'Apply'}</button>
         </form>
-        <div class="coupon-msg ${couponMessage ? (couponMessage.ok ? 'ok' : 'err') : ''}">${esc(couponMessage?.text || 'WELCOME10 takes 10% off. SEMESTER20 takes 20% off orders over $150.')}</div>
+        <div class="coupon-msg ${couponMessage ? (couponMessage.ok ? 'ok' : 'err') : ''}">${esc(couponMessage?.text || 'WELCOME10 takes 10% off. SEMESTER20 takes 20% off orders over PKR 3,000.')}</div>
         <a class="btn btn-primary btn-lg btn-block ${blocked ? 'disabled' : ''}" href="/checkout.html" id="checkout-btn" ${blocked ? 'aria-disabled="true"' : ''}>
           Checkout ${icons.arrow}
         </a>

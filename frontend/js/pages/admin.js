@@ -15,7 +15,7 @@ const state = {
 async function loadStats() {
   const s = await api('/admin/stats');
   const cards = [
-    { icon: icons.dollar, label: 'Revenue', value: money(s.revenueCents), sub: 'Excludes cancelled orders' },
+    { icon: icons.bag, label: 'Revenue', value: money(s.revenueCents), sub: 'Excludes cancelled orders' },
     { icon: icons.box, label: 'Orders', value: s.orders, sub: `${s.pendingOrders} print orders to fulfil` },
     { icon: icons.book, label: 'Books', value: s.books, sub: `${s.lowStock} low on print stock (≤ 5)` },
     { icon: icons.download, label: 'PDF sales', value: s.pdfSales, sub: `${s.customers} customers · ${s.subscribers} subscribers` },
