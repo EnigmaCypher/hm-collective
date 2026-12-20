@@ -71,10 +71,10 @@ export const SUBJECTS = [
   'Computer Science', 'Mathematics', 'Physics', 'Engineering', 'Chemistry & Biology', 'Non-fiction', 'Fiction',
 ];
 export const PROGRAMS = [
-  { key: 'cs', name: 'BS Computer Science', short: 'Computer Science', icon: icons.code },
-  { key: 'math', name: 'BS Mathematics', short: 'Mathematics', icon: icons.sigma },
-  { key: 'physics', name: 'BS Physics', short: 'Physics', icon: icons.atom },
-  { key: 'eng', name: 'BS Engineering', short: 'Engineering', icon: icons.gear },
+  { key: 'cs', name: 'Computer Science', short: 'Computer Science', icon: icons.code },
+  { key: 'math', name: 'Mathematics', short: 'Mathematics', icon: icons.sigma },
+  { key: 'physics', name: 'Physics', short: 'Physics', icon: icons.atom },
+  { key: 'eng', name: 'Engineering', short: 'Engineering', icon: icons.gear },
 ];
 
 /** "Thomas H. Cormen, Charles E. Leiserson, ..." -> "Cormen, Leiserson, Rivest & Stein". */
@@ -386,14 +386,14 @@ function renderFooter() {
       <div class="footer-grid">
         <div class="footer-about">
           ${logoHTML()}
-          <p>An independent bookshop for students and curious readers: course books for computer science, mathematics, physics and engineering, popular science, and a little fiction. Print copies delivered to your door, PDF editions ready to download.</p>
+          <p>An independent bookshop for curious readers: simple books on physics, mathematics and computer science, plus engineering, popular science and a little fiction. Print copies delivered to your door, PDF editions ready to download.</p>
         </div>
         <div>
           <h4>Subjects</h4>
           <ul>${SUBJECTS.map((s) => `<li><a href="/shop.html?subject=${encodeURIComponent(s)}">${esc(s)}</a></li>`).join('')}</ul>
         </div>
         <div>
-          <h4>By degree</h4>
+          <h4>By field</h4>
           <ul>${PROGRAMS.map((p) => `<li><a href="/shop.html?program=${p.key}">${esc(p.name)}</a></li>`).join('')}</ul>
         </div>
         <div>

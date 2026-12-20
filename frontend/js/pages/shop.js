@@ -75,7 +75,7 @@ function renderFacets(f) {
     ...subjects.map((s) => option('data-subject', s.name, s.name, s.name.toLowerCase() === f.subject.toLowerCase(), s.count)),
   ].join('');
   els.programs.innerHTML = [
-    option('data-program', '', 'Any degree', !f.program),
+    option('data-program', '', 'Any field', !f.program),
     ...PROGRAMS.map((p) => option('data-program', p.key, p.name, p.key === f.program, programCounts[p.key])),
   ].join('');
   els.formats.innerHTML = FORMATS.map((x) => option('data-format', x.key, x.label, x.key === f.format)).join('');
@@ -96,9 +96,9 @@ function describe(f) {
   const program = PROGRAM_BY_KEY[f.program];
   if (program) {
     return {
-      eyebrow: 'Reading list',
-      title: `Recommended for ${program.name}`,
-      subtitle: `The core texts for a ${program.name} degree first, then the books from other subjects that its courses lean on${f.subject ? `, filtered to ${f.subject}` : ''}.`,
+      eyebrow: 'Books on',
+      title: program.name,
+      subtitle: `${program.name} books first, then related books from other subjects${f.subject ? `, filtered to ${f.subject}` : ''}.`,
     };
   }
   if (f.q) {

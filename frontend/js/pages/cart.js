@@ -16,7 +16,7 @@ function renderEmpty() {
   view.innerHTML = emptyState({
     icon: icons.bag,
     title: 'Your cart is empty',
-    text: 'Find the books for this semester, or something to read just for fun.',
+    text: 'Find a physics, maths or computer science book, or something to read just for fun.',
     action: '<a class="btn btn-primary" href="/shop.html">Browse books</a>',
   });
 }

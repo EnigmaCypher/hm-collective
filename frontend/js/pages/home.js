@@ -8,7 +8,7 @@ initLayout();
 const perks = [
   { icon: icons.truck, title: 'Free shipping on print', text: 'Print orders over $100 ship free. Tracked delivery to your door.' },
   { icon: icons.download, title: 'Instant PDF editions', text: 'Pay once and download from your library whenever you need it.' },
-  { icon: icons.cap, title: 'Picked for your degree', text: 'Core texts recommended across BS Computer Science, Maths, Physics and Engineering.' },
+  { icon: icons.cap, title: 'Chosen with care', text: 'Clear, trusted books on physics, maths, computer science and more.' },
 ];
 
 const point = (id, icon, text) => {
@@ -16,7 +16,7 @@ const point = (id, icon, text) => {
 };
 point('hp-truck', icons.truck, 'Free shipping over $100');
 point('hp-file', icons.file, 'PDF editions');
-point('hp-cap', icons.cap, 'Curated by degree');
+point('hp-cap', icons.cap, 'Carefully chosen');
 document.getElementById('arrow-nf').outerHTML = icons.arrow;
 document.getElementById('arrow-fi').outerHTML = icons.arrow;
 
@@ -66,7 +66,7 @@ async function loadDegrees() {
   grid.innerHTML = PROGRAMS.map((p) => `
     <a class="degree-tile tile-${p.key}" href="/shop.html?program=${p.key}">
       <span class="ico">${p.icon}</span>
-      <span><small>Reading list</small><strong>${esc(p.name)}</strong></span>
+      <span><small>Books on</small><strong>${esc(p.name)}</strong></span>
       <span class="count"><span>${counts[p.key] ? `${counts[p.key]} books` : 'Browse books'}</span>${icons.arrow}</span>
     </a>`).join('');
 }
